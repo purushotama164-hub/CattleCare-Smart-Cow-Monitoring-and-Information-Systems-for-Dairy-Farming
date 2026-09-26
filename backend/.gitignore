@@ -1,0 +1,39 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python Virtual Environments
+venv/
+env/
+ENV/
+backend/venv/
+
+# Environment Variables & Secrets
+.env
+*.env
+.env.local
+
+# Flutter / Dart build files
+.dart_tool/
+frontend/.dart_tool/
+frontend/build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/.packages
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+.fleet/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+
+# Test coverage & logs
+*.log
+.pytest_cache/

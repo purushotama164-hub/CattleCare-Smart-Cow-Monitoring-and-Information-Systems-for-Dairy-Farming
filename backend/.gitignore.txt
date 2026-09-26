@@ -3,3 +3,16 @@ __pycache__/
 *.pyc
 .env
 .pytest_cache/
+
+
+
+
+
+---
+
+#### 7. How to Test It
+From `C:\Users\purus\CattleCare_MCA`:
+
+1. Run:
+   ```powershell
+   git status
