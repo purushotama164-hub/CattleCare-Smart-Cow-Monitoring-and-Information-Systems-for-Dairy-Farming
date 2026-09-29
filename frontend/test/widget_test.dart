@@ -1,12 +1,22 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/main.dart';
+import 'package:frontend/core/theme.dart';
+import 'package:frontend/screens/auth/login_screen.dart';
 
 void main() {
-  testWidgets('CattleCare smoke test', (WidgetTester tester) async {
-    // Build our CattleCare app and trigger a frame.
-    await tester.pumpWidget(const CattleCareApp());
+  testWidgets('CattleCare LoginScreen renders properly', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CattleCareTheme.themeData,
+        home: const LoginScreen(),
+      ),
+    );
 
-    // Verify that our welcome text is displayed.
-    expect(find.text('Welcome to CattleCare'), findsOneWidget);
+    // Verify CattleCare branding & login form elements exist
+    expect(find.text('CattleCare'), findsOneWidget);
+    expect(find.text('Smart Cow Monitoring & Dairy Management'), findsOneWidget);
+    expect(find.text('Email Address'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.byType(ElevatedButton), findsOneWidget);
   });
 }
