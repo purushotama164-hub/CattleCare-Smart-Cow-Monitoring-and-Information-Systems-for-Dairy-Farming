@@ -45,10 +45,6 @@ android {
     }
 }
 
-tasks.matching { it.name.contains("strip", ignoreCase = true) && it.name.contains("DebugSymbols", ignoreCase = true) }.configureEach {
-    enabled = false
-}
-
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
