@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.cattlecare.frontend"
-    compileSdk = 34
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
     // ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -36,6 +37,16 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    packaging {
+        jniLibs {
+            keepDebugSymbols += "**/*.so"
+        }
+    }
+}
+
+tasks.matching { it.name.contains("strip", ignoreCase = true) && it.name.contains("DebugSymbols", ignoreCase = true) }.configureEach {
+    enabled = false
 }
 
 kotlin {
