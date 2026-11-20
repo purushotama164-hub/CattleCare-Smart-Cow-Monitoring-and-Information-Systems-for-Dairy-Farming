@@ -111,3 +111,82 @@ class BreedingRecordModel {
     );
   }
 }
+
+class InsurancePolicyModel {
+  final int id;
+  final int cattleId;
+  final String providerName;
+  final String policyNumber;
+  final String startDate;
+  final String expiryDate;
+  final double sumInsured;
+  final double? premiumAmount;
+  final bool isActive;
+
+  InsurancePolicyModel({
+    required this.id,
+    required this.cattleId,
+    required this.providerName,
+    required this.policyNumber,
+    required this.startDate,
+    required this.expiryDate,
+    required this.sumInsured,
+    this.premiumAmount,
+    required this.isActive,
+  });
+
+  static double _parseNum(dynamic val) {
+    if (val == null) return 0.0;
+    if (val is num) return val.toDouble();
+    return double.tryParse(val.toString()) ?? 0.0;
+  }
+
+  factory InsurancePolicyModel.fromJson(Map<String, dynamic> json) {
+    return InsurancePolicyModel(
+      id: json['id'] as int,
+      cattleId: json['cattle_id'] as int,
+      providerName: json['provider_name'] as String,
+      policyNumber: json['policy_number'] as String,
+      startDate: json['start_date'] as String,
+      expiryDate: json['expiry_date'] as String,
+      sumInsured: _parseNum(json['sum_insured']),
+      premiumAmount: json['premium_amount'] != null ? _parseNum(json['premium_amount']) : null,
+      isActive: json['is_active'] as bool? ?? true,
+    );
+  }
+}
+
+class CattleSaleModel {
+  final int id;
+  final int cattleId;
+  final String buyerName;
+  final String? buyerContact;
+  final String? buyerUniqueId;
+  final double salePrice;
+  final String saleDate;
+  final String? notes;
+
+  CattleSaleModel({
+    required this.id,
+    required this.cattleId,
+    required this.buyerName,
+    this.buyerContact,
+    this.buyerUniqueId,
+    required this.salePrice,
+    required this.saleDate,
+    this.notes,
+  });
+
+  factory CattleSaleModel.fromJson(Map<String, dynamic> json) {
+    return CattleSaleModel(
+      id: json['id'] as int,
+      cattleId: json['cattle_id'] as int,
+      buyerName: json['buyer_name'] as String,
+      buyerContact: json['buyer_contact'] as String?,
+      buyerUniqueId: json['buyer_unique_id'] as String?,
+      salePrice: double.tryParse(json['sale_price'].toString()) ?? 0.0,
+      saleDate: json['sale_date'] as String,
+      notes: json['notes'] as String?,
+    );
+  }
+}

@@ -57,4 +57,4 @@ class HealthRecord(Base):
     def __repr__(self):
         return (
             f"<HealthRecord Cattle ID: {self.cattle_id} - {self.diagnosis}>"
-        )
+        )   

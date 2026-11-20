@@ -15,4 +15,5 @@ class AppConstants {
   static const String userEmailKey = 'logged_user_email';
   static const String userNameKey = 'logged_user_name';
   static const String userRoleKey = 'logged_user_role';
+  static const String userUniqueIdKey = 'logged_user_unique_id';
 }

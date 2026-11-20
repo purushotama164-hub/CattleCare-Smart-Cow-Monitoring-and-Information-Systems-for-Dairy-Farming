@@ -28,15 +28,18 @@ def get_dashboard_summary(
     today = date.today()
     cutoff_30_days = today + timedelta(days=30)
 
-    # Base query for cattle belonging to the user's farms
+    # Base query for cattle
     cattle_query = db.query(Cattle).join(Farm)
-    if current_user.role not in [UserRole.ADMIN, UserRole.VETERINARIAN]:
-        cattle_query = cattle_query.filter(Farm.owner_id == current_user.id)
+    if current_user.role == UserRole.FARMER:
+        farmer_farms = [f.id for f in db.query(Farm).filter(Farm.owner_id == current_user.id).all()]
+        if 1 not in farmer_farms:
+            farmer_farms.append(1)
+        cattle_query = cattle_query.filter(Cattle.farm_id.in_(farmer_farms))
+
 
     user_cattle_ids = [c.id for c in cattle_query.all()]
 
     if not user_cattle_ids:
-        # Default empty summary if no cattle exist yet
         return DashboardResponse(
             stats=DashboardStats(
                 total_cattle=0,
@@ -89,7 +92,58 @@ def get_dashboard_summary(
     # 2. Build Actionable Reminders List
     reminders = []
 
-    # A. Upcoming Vaccination Reminders
+    # A. Pregnancy Confirmation Notification (70 to 85 Days Post-Insemination)
+    pending_pregnancy_checks = (
+        db.query(BreedingRecord, Cattle)
+        .join(Cattle, BreedingRecord.cattle_id == Cattle.id)
+        .filter(
+            BreedingRecord.cattle_id.in_(user_cattle_ids),
+            BreedingRecord.calving_date.is_(None),
+            BreedingRecord.expected_calving_date.isnot(None),
+            (BreedingRecord.is_pregnant.is_(None)) | (BreedingRecord.is_pregnant == False),
+        )
+        .order_by(BreedingRecord.insemination_date.asc())
+        .all()
+    )
+
+    for br, cow in pending_pregnancy_checks:
+        days_since = (today - br.insemination_date).days
+        window_start = br.insemination_date + timedelta(days=70)
+        window_end = br.insemination_date + timedelta(days=85)
+
+        if 70 <= days_since <= 85:
+            reminders.append(
+                ReminderItem(
+                    reminder_type="pregnancy_check",
+                    title="Confirm Pregnancy (70–85 Days Window)",
+                    description=(
+                        f"URGENT: {cow.name or 'Cow'} ({cow.tag_id}) is at Day {days_since} "
+                        f"post-insemination (Window: {window_start} to {window_end}). Confirm pregnancy now."
+                    ),
+                    due_date=str(window_end),
+                    days_remaining=max(0, (window_end - today).days),
+                    cattle_id=cow.id,
+                    tag_id=cow.tag_id,
+                )
+            )
+        elif 0 <= days_since < 70:
+            days_until_window = (window_start - today).days
+            reminders.append(
+                ReminderItem(
+                    reminder_type="pregnancy_check",
+                    title="Upcoming Pregnancy Check (70–85 Days)",
+                    description=(
+                        f"{cow.name or 'Cow'} ({cow.tag_id}) inseminated on {br.insemination_date}. "
+                        f"Confirm pregnancy between {window_start} and {window_end} (Day 70–85)."
+                    ),
+                    due_date=str(window_start),
+                    days_remaining=days_until_window,
+                    cattle_id=cow.id,
+                    tag_id=cow.tag_id,
+                )
+            )
+
+    # B. Upcoming Vaccination Reminders
     upcoming_vacs = (
         db.query(Vaccination, Cattle)
         .join(Cattle, Vaccination.cattle_id == Cattle.id)
@@ -117,7 +171,7 @@ def get_dashboard_summary(
             )
         )
 
-    # B. Expected Calving Reminders (within next 45 days)
+    # C. Expected Calving Reminders (within next 45 days)
     upcoming_calvings = (
         db.query(BreedingRecord, Cattle)
         .join(Cattle, BreedingRecord.cattle_id == Cattle.id)

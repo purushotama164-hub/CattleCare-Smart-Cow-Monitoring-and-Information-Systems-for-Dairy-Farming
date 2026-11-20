@@ -15,6 +15,16 @@ class InsuranceCreate(BaseModel):
     is_active: bool = True
 
 
+class InsuranceUpdate(BaseModel):
+    provider_name: str | None = Field(None, min_length=2, max_length=120)
+    policy_number: str | None = Field(None, min_length=2, max_length=100)
+    start_date: date | None = None
+    expiry_date: date | None = None
+    sum_insured: Decimal | None = Field(None, gt=0, description="Updated coverage amount in Rupees")
+    premium_amount: Decimal | None = Field(None, gt=0)
+    is_active: bool | None = None
+
+
 class InsuranceResponse(BaseModel):
     id: int
     cattle_id: int

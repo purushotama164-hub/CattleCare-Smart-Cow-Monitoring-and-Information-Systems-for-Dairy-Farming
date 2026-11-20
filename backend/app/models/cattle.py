@@ -7,6 +7,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Integer,
+    Numeric,
     String,
     Text,
 )
@@ -47,6 +48,13 @@ class Cattle(Base):
     location_or_shed = Column(String(100), nullable=True)
     notes = Column(Text, nullable=True)
 
+    # Dairy Valuation & Sale Tracking
+    valuation_amount = Column(Numeric(12, 2), nullable=True)
+    last_sale_price = Column(Numeric(12, 2), nullable=True)
+    last_sale_date = Column(Date, nullable=True)
+    buyer_name = Column(String(120), nullable=True)
+    buyer_contact = Column(String(50), nullable=True)
+
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -73,6 +81,15 @@ class Cattle(Base):
     )
     veterinary_visits = relationship(
         "VeterinaryVisit", back_populates="cattle", cascade="all, delete-orphan"
+    )
+    sales = relationship(
+        "CattleSale", back_populates="cattle", cascade="all, delete-orphan"
+    )
+    tag_replacements = relationship(
+        "TagReplacement",
+        back_populates="cattle",
+        cascade="all, delete-orphan",
+        order_by="TagReplacement.created_at.desc()",
     )
 
     def __repr__(self):

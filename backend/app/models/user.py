@@ -8,6 +8,9 @@ from sqlalchemy.sql import func
 class UserRole(str, enum.Enum):
     FARMER = "farmer"
     VETERINARIAN = "veterinarian"
+    FIELD_WORKER = "field_worker"
+    INSURANCE_AGENT = "insurance_agent"
+    DAIRY_PERSON = "dairy_person"
     ADMIN = "admin"
 
 
@@ -15,6 +18,7 @@ class User(Base):
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
+    unique_id = Column(String(50), unique=True, index=True, nullable=True)
     email = Column(String(255), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(100), nullable=False)
@@ -39,4 +43,4 @@ class User(Base):
     )
 
     def __repr__(self):
-        return f"<User {self.email} ({self.role})>"
+        return f"<User {self.unique_id or self.email} ({self.role})>"

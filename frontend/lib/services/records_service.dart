@@ -131,4 +131,75 @@ class RecordsService {
     );
     return res.statusCode == 201;
   }
+
+  Future<bool> updateBreedingPregnancy({
+    required int recordId,
+    required bool isPregnant,
+    String? pregnancyCheckDate,
+  }) async {
+    final headers = await _getAuthHeaders();
+    final res = await http.put(
+      Uri.parse('${AppConstants.apiBaseUrl}/breeding/$recordId'),
+      headers: headers,
+      body: jsonEncode({
+        'is_pregnant': isPregnant,
+        'pregnancy_check_date':
+            pregnancyCheckDate ?? DateTime.now().toIso8601String().split('T')[0],
+      }),
+    );
+    return res.statusCode == 200;
+  }
+
+  // ---------------- INSURANCE POLICIES ----------------
+  Future<List<InsurancePolicyModel>> getInsurancePolicies(int cattleId) async {
+    final headers = await _getAuthHeaders();
+    final res = await http.get(
+      Uri.parse('${AppConstants.apiBaseUrl}/insurance/cattle/$cattleId'),
+      headers: headers,
+    );
+    if (res.statusCode == 200) {
+      final List<dynamic> data = jsonDecode(res.body);
+      return data.map((j) => InsurancePolicyModel.fromJson(j)).toList();
+    }
+    return [];
+  }
+
+  Future<Map<String, dynamic>> addOrUpdateInsurance({
+    required int cattleId,
+    required String providerName,
+    required String policyNumber,
+    required String startDate,
+    required String expiryDate,
+    required double sumInsured,
+    double? premiumAmount,
+  }) async {
+    final headers = await _getAuthHeaders();
+    try {
+      final res = await http.post(
+        Uri.parse('${AppConstants.apiBaseUrl}/insurance/'),
+        headers: headers,
+        body: jsonEncode({
+          'cattle_id': cattleId,
+          'provider_name': providerName.trim(),
+          'policy_number': policyNumber.trim().toUpperCase(),
+          'start_date': startDate,
+          'expiry_date': expiryDate,
+          'sum_insured': sumInsured,
+          'premium_amount': premiumAmount,
+          'is_active': true,
+        }),
+      );
+      final data = jsonDecode(res.body);
+      if (res.statusCode == 201 || res.statusCode == 200) {
+        return {'success': true, 'data': InsurancePolicyModel.fromJson(data)};
+      } else {
+        return {
+          'success': false,
+          'message': data['detail'] ?? 'Failed to save insurance policy',
+        };
+      }
+    } catch (e) {
+      return {'success': false, 'message': 'Network error: $e'};
+    }
+  }
 }

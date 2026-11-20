@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/core/app_translations.dart';
 import 'package:frontend/core/theme.dart';
+import 'package:frontend/models/user_model.dart';
 import 'package:frontend/screens/auth/register_screen.dart';
 import 'package:frontend/services/auth_service.dart';
+import 'package:frontend/widgets/language_switch_button.dart';
+import 'package:frontend/widgets/mother_calf_logo.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -12,16 +16,55 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
   final _authService = AuthService();
 
+  String? _selectedRole;
   bool _isLoading = false;
   bool _obscurePassword = true;
 
+  static const List<Map<String, String>> _roles = [
+    {
+      'value': 'veterinarian',
+      'label': 'Veterinary Doctor',
+      'role_key': 'role_veterinarian',
+      'uid': 'VET-001',
+      'email': 'vet@cattlecare.com',
+    },
+    {
+      'value': 'field_worker',
+      'label': 'Field Worker (Field Vet)',
+      'role_key': 'role_field_worker',
+      'uid': 'FLD-001',
+      'email': 'field@cattlecare.com',
+    },
+    {
+      'value': 'farmer',
+      'label': 'Farmer',
+      'role_key': 'role_farmer',
+      'uid': 'FRM-001',
+      'email': 'farmer@cattlecare.com',
+    },
+    {
+      'value': 'insurance_agent',
+      'label': 'Insurance People',
+      'role_key': 'role_insurance_agent',
+      'uid': 'INS-001',
+      'email': 'insurance@cattlecare.com',
+    },
+    {
+      'value': 'dairy_person',
+      'label': 'Dairy People',
+      'role_key': 'role_dairy_person',
+      'uid': 'DRY-001',
+      'email': 'dairy@cattlecare.com',
+    },
+  ];
+
   @override
   void dispose() {
-    _emailController.dispose();
+    _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -32,8 +75,9 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     final result = await _authService.login(
-      email: _emailController.text,
+      email: _identifierController.text,
       password: _passwordController.text,
+      role: _selectedRole,
     );
 
     setState(() => _isLoading = false);
@@ -41,7 +85,17 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (result['success'] == true) {
-      // Trigger app reload to land on the authenticated dashboard
+      final user = result['user'] as UserModel?;
+      if (user != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Welcome ${user.fullName} (${user.uniqueId ?? user.role.toUpperCase()})',
+            ),
+            backgroundColor: CattleCareTheme.dairyGreen,
+          ),
+        );
+      }
       Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -59,62 +113,93 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 20.0),
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 18.0),
             child: Form(
               key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Header Logo / Icon
-                  const Icon(
-                    Icons.pets,
-                    size: 72,
-                    color: CattleCareTheme.dairyGreen,
+                  // Language Switcher (English / Kannada)
+                  const Align(
+                    alignment: Alignment.centerRight,
+                    child: LanguageSwitchPill(),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Mother Cow with Small Calf Logo
+                  const Center(
+                    child: MotherCalfLogo(size: 92),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'CattleCare',
+                  Text(
+                    'app_name'.tr,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
                       color: CattleCareTheme.dairyGreen,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
-                    'Smart Cow Monitoring & Dairy Management',
+                    'app_subtitle'.tr,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 24),
 
-                  // Email Field
+                  // Role Selector Dropdown
+                  DropdownButtonFormField<String?>(
+                    initialValue: _selectedRole,
+                    decoration: InputDecoration(
+                      labelText: 'select_role'.tr,
+                      prefixIcon: const Icon(Icons.badge_outlined),
+                    ),
+                    items: [
+                      DropdownMenuItem<String?>(
+                        value: null,
+                        child: Text('auto_detect_role'.tr),
+                      ),
+                      ..._roles.map(
+                        (r) => DropdownMenuItem<String?>(
+                          value: r['value'],
+                          child: Text('${(r['role_key'] ?? '').tr} (${r['uid']})'),
+                        ),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      setState(() => _selectedRole = val);
+                    },
+                  ),
+                  const SizedBox(height: 14),
+
+                  // User ID or Email Field
                   TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'Email Address',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    controller: _identifierController,
+                    decoration: InputDecoration(
+                      labelText: 'user_id_label'.tr,
+                      prefixIcon: const Icon(Icons.badge_rounded, color: CattleCareTheme.dairyGreen),
+                      hintText: 'user_id_hint'.tr,
+                      helperText: 'user_id_helper'.tr,
                     ),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
-                        return 'Please enter your email';
+                        return 'enter_user_id_error'.tr;
                       }
-                      if (!val.contains('@')) return 'Enter a valid email';
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
 
                   // Password Field
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      labelText: 'Password',
+                      labelText: 'password_label'.tr,
                       prefixIcon: const Icon(Icons.lock_outline),
+                      helperText: 'Default password is password123',
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword ? Icons.visibility_off : Icons.visibility,
@@ -126,12 +211,81 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     validator: (val) {
                       if (val == null || val.isEmpty) {
-                        return 'Please enter your password';
+                        return 'enter_password_error'.tr;
                       }
                       return null;
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
+
+                  // Quick Role Login Selector Card (Tap to auto-fill User ID)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: CattleCareTheme.dairyGreen.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: CattleCareTheme.dairyGreen.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.touch_app, size: 16, color: CattleCareTheme.dairyGreen),
+                            const SizedBox(width: 6),
+                            Text(
+                              'quick_credentials_title'.tr,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                                color: CattleCareTheme.dairyGreen,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: _roles.map((r) {
+                            final isSelected = _identifierController.text == r['uid'];
+                            return ChoiceChip(
+                              avatar: CircleAvatar(
+                                radius: 10,
+                                backgroundColor: isSelected ? Colors.white : CattleCareTheme.dairyGreen,
+                                child: Text(
+                                  r['uid']!.substring(0, 1),
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                    color: isSelected ? CattleCareTheme.dairyGreen : Colors.white,
+                                  ),
+                                ),
+                              ),
+                              label: Text('${(r['role_key'] ?? '').tr} (${r['uid']})'),
+                              selected: isSelected,
+                              selectedColor: CattleCareTheme.dairyGreen,
+                              labelStyle: TextStyle(
+                                fontSize: 11.5,
+                                color: isSelected ? Colors.white : Colors.black87,
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                              ),
+                              onSelected: (_) {
+                                setState(() {
+                                  _selectedRole = r['value'];
+                                  _identifierController.text = r['uid']!;
+                                  _passwordController.text = 'password123';
+                                });
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 18),
 
                   // Submit Button
                   ElevatedButton(
@@ -145,17 +299,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Log In'),
+                        : Text('sign_in'.tr),
                   ),
-                  const SizedBox(height: 20),
 
-                  // Navigate to Register
+                  const SizedBox(height: 16),
+
+                  // Navigate to Staff Registration
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "Don't have an account? ",
-                        style: TextStyle(color: Colors.grey.shade700),
+                        'Staff Registration (Vet / Field / Dairy / Insurance): ',
+                        style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
                       ),
                       GestureDetector(
                         onTap: () {
@@ -169,10 +324,21 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(
                             color: CattleCareTheme.dairyGreen,
                             fontWeight: FontWeight.bold,
+                            fontSize: 13,
                           ),
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Note: Farmers are registered exclusively by Dairy People.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
                 ],
               ),

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/models/cattle_model.dart';
 import 'package:frontend/screens/cattle/add_cattle_screen.dart';
-import 'package:frontend/services/cattle_service.dart';
 import 'package:frontend/screens/cattle/cattle_detail_screen.dart';
+import 'package:frontend/services/auth_service.dart';
+import 'package:frontend/services/cattle_service.dart';
+import 'package:frontend/widgets/mother_calf_logo.dart';
 
 class CattleListScreen extends StatefulWidget {
   const CattleListScreen({super.key});
@@ -14,16 +16,31 @@ class CattleListScreen extends StatefulWidget {
 
 class _CattleListScreenState extends State<CattleListScreen> {
   final _cattleService = CattleService();
+  final _authService = AuthService();
   final _searchController = TextEditingController();
 
   List<CattleModel> _cattleList = [];
   bool _isLoading = true;
   String _selectedStatus = 'all';
+  String _userRole = 'farmer';
+
+  bool get _canAddCow =>
+      _userRole == 'field_worker' ||
+      _userRole == 'veterinarian' ||
+      _userRole == 'admin';
 
   @override
   void initState() {
     super.initState();
-    _fetchCattle();
+    _initScreen();
+  }
+
+  Future<void> _initScreen() async {
+    final role = await _authService.getUserRole();
+    if (mounted) {
+      setState(() => _userRole = role);
+    }
+    await _fetchCattle();
   }
 
   @override
@@ -39,15 +56,20 @@ class _CattleListScreenState extends State<CattleListScreen> {
         search: _searchController.text,
         status: _selectedStatus,
       );
-      setState(() {
-        _cattleList = list;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() => _isLoading = false);
       if (mounted) {
+        setState(() {
+          _cattleList = list;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading cattle: $e')),
+          SnackBar(
+            content: Text('Error loading cattle: $e'),
+            backgroundColor: Colors.red.shade700,
+          ),
         );
       }
     }
@@ -57,7 +79,13 @@ class _CattleListScreenState extends State<CattleListScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Cattle'),
+        title: const Text('Cattle Herd Directory'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _fetchCattle,
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -67,7 +95,7 @@ class _CattleListScreenState extends State<CattleListScreen> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Search by Tag ID, Name, or Breed...',
+                hintText: 'Search by Ear-Tag ID, Name, or Breed...',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isNotEmpty
                     ? IconButton(
@@ -112,24 +140,28 @@ class _CattleListScreenState extends State<CattleListScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.pets, size: 64, color: Colors.grey.shade400),
+                            const MotherCalfLogo(size: 72),
                             const SizedBox(height: 12),
                             Text(
                               'No cattle records found',
                               style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                             ),
-                            const SizedBox(height: 16),
-                            ElevatedButton.icon(
-                              onPressed: () async {
-                                final added = await Navigator.push(
-                                  context,
-                                  MaterialPageRoute(builder: (_) => const AddCattleScreen()),
-                                );
-                                if (added == true) _fetchCattle();
-                              },
-                              icon: const Icon(Icons.add),
-                              label: const Text('Add Your First Cow'),
-                            ),
+                            if (_canAddCow) ...[
+                              const SizedBox(height: 16),
+                              ElevatedButton.icon(
+                                onPressed: () async {
+                                  final added = await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => const AddCattleScreen(),
+                                    ),
+                                  );
+                                  if (added == true) _fetchCattle();
+                                },
+                                icon: const Icon(Icons.add),
+                                label: const Text('Add First Cow (Field Vet)'),
+                              ),
+                            ],
                           ],
                         ),
                       )
@@ -147,19 +179,21 @@ class _CattleListScreenState extends State<CattleListScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: CattleCareTheme.dairyGreen,
-        foregroundColor: Colors.white,
-        onPressed: () async {
-          final added = await Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const AddCattleScreen()),
-          );
-          if (added == true) _fetchCattle();
-        },
-        icon: const Icon(Icons.add),
-        label: const Text('Add Cow'),
-      ),
+      floatingActionButton: _canAddCow
+          ? FloatingActionButton.extended(
+              backgroundColor: CattleCareTheme.dairyGreen,
+              foregroundColor: Colors.white,
+              onPressed: () async {
+                final added = await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AddCattleScreen()),
+                );
+                if (added == true) _fetchCattle();
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Add Cow (Field Vet)'),
+            )
+          : null,
     );
   }
 
@@ -187,24 +221,21 @@ class _CattleListScreenState extends State<CattleListScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          Navigator.push(
+        onTap: () async {
+          await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (_) => CattleDetailScreen(cattle: cow),
             ),
           );
+          _fetchCattle();
         },
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(14.0),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: 26,
-                backgroundColor: CattleCareTheme.dairyGreen.withValues(alpha: 0.12),
-                child: const Icon(Icons.pets, color: CattleCareTheme.dairyGreen, size: 28),
-              ),
+              const MotherCalfLogo(size: 52),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -213,11 +244,13 @@ class _CattleListScreenState extends State<CattleListScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          cow.name ?? 'Cow (${cow.tagId})',
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
+                        Expanded(
+                          child: Text(
+                            cow.name ?? 'Cow (${cow.tagId})',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         _buildStatusBadge(cow.status),
@@ -237,6 +270,53 @@ class _CattleListScreenState extends State<CattleListScreen> {
                       'Breed: ${cow.breed} • Gender: ${cow.gender.toUpperCase()}',
                       style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                     ),
+                    if (cow.valuationAmount != null || cow.lastSalePrice != null) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          if (cow.valuationAmount != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.teal.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                'Dairy Value: ₹${cow.valuationAmount!.toStringAsFixed(0)}',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.teal,
+                                ),
+                              ),
+                            ),
+                          if (cow.lastSalePrice != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blueGrey.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                'Sold: ₹${cow.lastSalePrice!.toStringAsFixed(0)} (${cow.buyerName ?? 'Buyer'})',
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blueGrey,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -261,21 +341,22 @@ class _CattleListScreenState extends State<CattleListScreen> {
         color = Colors.blueGrey;
         break;
       default:
-        color = Colors.grey;
+        color = Colors.red;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
         status.toUpperCase(),
         style: TextStyle(
-          color: color,
           fontSize: 11,
           fontWeight: FontWeight.bold,
+          color: color,
         ),
       ),
     );

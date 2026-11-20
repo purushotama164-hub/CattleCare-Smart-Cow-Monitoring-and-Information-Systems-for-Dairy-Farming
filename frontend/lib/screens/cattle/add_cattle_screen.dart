@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/services/cattle_service.dart';
+import 'package:frontend/widgets/mother_calf_logo.dart';
 
 class AddCattleScreen extends StatefulWidget {
   const AddCattleScreen({super.key});
@@ -13,6 +14,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
   final _formKey = GlobalKey<FormState>();
   final _tagController = TextEditingController();
   final _nameController = TextEditingController();
+  final _ownerUidController = TextEditingController(text: 'FRM-001');
   final _dobController = TextEditingController();
   final _shedController = TextEditingController();
   final _notesController = TextEditingController();
@@ -39,6 +41,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
   void dispose() {
     _tagController.dispose();
     _nameController.dispose();
+    _ownerUidController.dispose();
     _dobController.dispose();
     _shedController.dispose();
     _notesController.dispose();
@@ -71,9 +74,13 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
       breed: _selectedBreed,
       gender: _selectedGender,
       dateOfBirth: _dobController.text.isNotEmpty ? _dobController.text : null,
-      farmId: 1, // Default to user's registered farm
+      farmId: 1,
+      ownerUniqueId: _ownerUidController.text.isNotEmpty
+          ? _ownerUidController.text
+          : null,
       status: _selectedStatus,
-      locationOrShed: _shedController.text.isNotEmpty ? _shedController.text : null,
+      locationOrShed:
+          _shedController.text.isNotEmpty ? _shedController.text : null,
       notes: _notesController.text.isNotEmpty ? _notesController.text : null,
     );
 
@@ -84,11 +91,11 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Cattle registered successfully!'),
+          content: Text('Cattle registered by Field Veterinary Personnel!'),
           backgroundColor: CattleCareTheme.dairyGreen,
         ),
       );
-      Navigator.pop(context, true); // Return true to trigger list refresh
+      Navigator.pop(context, true);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -103,7 +110,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Register New Cattle'),
+        title: const Text('Register New Cattle (Field Vet)'),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -113,6 +120,9 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const Center(child: MotherCalfLogo(size: 64)),
+                const SizedBox(height: 12),
+
                 // Unique Ear-Tag ID (Required)
                 TextFormField(
                   controller: _tagController,
@@ -122,10 +132,23 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                     hintText: 'e.g., CC-102 or IND-2026-001',
                     prefixIcon: Icon(Icons.qr_code_2),
                   ),
-                  validator: (val) =>
-                      val == null || val.trim().isEmpty ? 'Ear-Tag ID is required' : null,
+                  validator: (val) => val == null || val.trim().isEmpty
+                      ? 'Ear-Tag ID is required'
+                      : null,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+
+                // Assigned Farmer Unique ID
+                TextFormField(
+                  controller: _ownerUidController,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(
+                    labelText: 'Assigned Farmer Unique ID',
+                    hintText: 'e.g., FRM-001',
+                    prefixIcon: Icon(Icons.badge_outlined),
+                  ),
+                ),
+                const SizedBox(height: 14),
 
                 // Cow Nickname (Optional)
                 TextFormField(
@@ -136,7 +159,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                     prefixIcon: Icon(Icons.pets),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
                 // Breed Selector
                 DropdownButtonFormField<String>(
@@ -152,7 +175,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                     if (val != null) setState(() => _selectedBreed = val);
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
                 // Gender & Status in a Row
                 Row(
@@ -165,8 +188,14 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                           prefixIcon: Icon(Icons.male),
                         ),
                         items: const [
-                          DropdownMenuItem(value: 'female', child: Text('Female (Cow)')),
-                          DropdownMenuItem(value: 'male', child: Text('Male (Bull)')),
+                          DropdownMenuItem(
+                            value: 'female',
+                            child: Text('Female (Cow)'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'male',
+                            child: Text('Male (Bull)'),
+                          ),
                         ],
                         onChanged: (val) {
                           if (val != null) setState(() => _selectedGender = val);
@@ -183,7 +212,10 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                         ),
                         items: const [
                           DropdownMenuItem(value: 'active', child: Text('Active')),
-                          DropdownMenuItem(value: 'quarantined', child: Text('Quarantine')),
+                          DropdownMenuItem(
+                            value: 'quarantined',
+                            child: Text('Quarantine'),
+                          ),
                           DropdownMenuItem(value: 'sold', child: Text('Sold')),
                         ],
                         onChanged: (val) {
@@ -193,7 +225,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
                 // Date of Birth (DatePicker)
                 TextFormField(
@@ -206,7 +238,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                     prefixIcon: Icon(Icons.calendar_today),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
                 // Location / Shed
                 TextFormField(
@@ -217,7 +249,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                     prefixIcon: Icon(Icons.home_work_outlined),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
                 // Notes
                 TextFormField(
@@ -228,9 +260,8 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                     prefixIcon: Icon(Icons.notes),
                   ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
 
-                // Submit Button
                 ElevatedButton(
                   onPressed: _isLoading ? null : _handleSubmit,
                   child: _isLoading

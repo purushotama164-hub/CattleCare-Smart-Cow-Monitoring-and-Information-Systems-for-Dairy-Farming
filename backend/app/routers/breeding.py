@@ -20,11 +20,27 @@ def record_breeding(
 ):
     """Record an insemination.
 
-    Auto-calculates the expected calving date (~283 days gestation) if not provided.
+    Rule:
+    1. Auto-calculates expected calving date (~283 days gestation) if not provided.
+    2. If the cow takes insemination another time before calving, drops the older
+       expected_calving_date WITHOUT deleting the older insemination record/date.
     """
     cattle = db.query(Cattle).filter(Cattle.id == breeding_in.cattle_id).first()
     if not cattle:
         raise HTTPException(status_code=404, detail="Cattle not found")
+
+    # Drop older expected_calving_date on any prior un-calved breeding records for this cow
+    prior_uncalved_records = (
+        db.query(BreedingRecord)
+        .filter(
+            BreedingRecord.cattle_id == breeding_in.cattle_id,
+            BreedingRecord.calving_date.is_(None),
+        )
+        .all()
+    )
+    for old_rec in prior_uncalved_records:
+        old_rec.expected_calving_date = None
+        old_rec.is_pregnant = False
 
     data = breeding_in.model_dump()
 

@@ -9,6 +9,11 @@ class CattleModel {
   final String status;
   final String? locationOrShed;
   final String? notes;
+  final double? valuationAmount;
+  final double? lastSalePrice;
+  final String? lastSaleDate;
+  final String? buyerName;
+  final String? buyerContact;
   final DateTime? createdAt;
 
   CattleModel({
@@ -22,8 +27,19 @@ class CattleModel {
     required this.status,
     this.locationOrShed,
     this.notes,
+    this.valuationAmount,
+    this.lastSalePrice,
+    this.lastSaleDate,
+    this.buyerName,
+    this.buyerContact,
     this.createdAt,
   });
+
+  static double? _parseNum(dynamic val) {
+    if (val == null) return null;
+    if (val is num) return val.toDouble();
+    return double.tryParse(val.toString());
+  }
 
   factory CattleModel.fromJson(Map<String, dynamic> json) {
     return CattleModel(
@@ -37,6 +53,11 @@ class CattleModel {
       status: json['status'] as String,
       locationOrShed: json['location_or_shed'] as String?,
       notes: json['notes'] as String?,
+      valuationAmount: _parseNum(json['valuation_amount']),
+      lastSalePrice: _parseNum(json['last_sale_price']),
+      lastSaleDate: json['last_sale_date'] as String?,
+      buyerName: json['buyer_name'] as String?,
+      buyerContact: json['buyer_contact'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
@@ -54,6 +75,50 @@ class CattleModel {
       'status': status,
       'location_or_shed': locationOrShed,
       'notes': notes,
+      'valuation_amount': valuationAmount,
     };
+  }
+}
+
+class TagReplacementModel {
+  final int id;
+  final int cattleId;
+  final String oldTagId;
+  final String newTagId;
+  final String reason;
+  final String? notes;
+  final int? replacedByUserId;
+  final String? replacedByName;
+  final String? replacedByRole;
+  final DateTime? createdAt;
+
+  TagReplacementModel({
+    required this.id,
+    required this.cattleId,
+    required this.oldTagId,
+    required this.newTagId,
+    required this.reason,
+    this.notes,
+    this.replacedByUserId,
+    this.replacedByName,
+    this.replacedByRole,
+    this.createdAt,
+  });
+
+  factory TagReplacementModel.fromJson(Map<String, dynamic> json) {
+    return TagReplacementModel(
+      id: json['id'] as int,
+      cattleId: json['cattle_id'] as int,
+      oldTagId: json['old_tag_id'] as String,
+      newTagId: json['new_tag_id'] as String,
+      reason: json['reason'] as String,
+      notes: json['notes'] as String?,
+      replacedByUserId: json['replaced_by_user_id'] as int?,
+      replacedByName: json['replaced_by_name'] as String?,
+      replacedByRole: json['replaced_by_role'] as String?,
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
+          : null,
+    );
   }
 }

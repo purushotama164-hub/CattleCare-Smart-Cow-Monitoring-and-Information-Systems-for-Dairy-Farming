@@ -1,3 +1,4 @@
+from app.core.bootstrap import run_schema_and_seed_bootstrap
 from app.core.config import settings
 from app.database import get_db
 from app.routers import (
@@ -14,6 +15,11 @@ from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+try:
+    run_schema_and_seed_bootstrap()
+except Exception:
+    pass
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
