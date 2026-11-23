@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class AppConstants {
   static const String appTitle = 'CattleCare';
   static const String appSubtitle = 'Smart Cow Monitoring System';
