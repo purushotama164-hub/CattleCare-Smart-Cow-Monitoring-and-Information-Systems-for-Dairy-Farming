@@ -598,12 +598,16 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     initialValue: selectedReason,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Reason for Replacement *',
                       prefixIcon: Icon(Icons.report_problem_outlined),
                     ),
                     items: reasons
-                        .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                        .map((r) => DropdownMenuItem(
+                              value: r,
+                              child: Text(r, overflow: TextOverflow.ellipsis),
+                            ))
                         .toList(),
                     onChanged: (val) {
                       if (val != null) setDialogState(() => selectedReason = val);
@@ -988,24 +992,36 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.style_outlined, color: CattleCareTheme.dairyGreen),
-                          SizedBox(width: 8),
-                          Text(
-                            'Ear Tag Replacement History',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(Icons.style_outlined, color: CattleCareTheme.dairyGreen),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                AppTranslations.currentLocale.value == 'kn'
+                                    ? 'ಕಿವಿ ಟ್ಯಾಗ್ ಬದಲಾವಣೆ ಇತಿಹಾಸ'
+                                    : 'Ear Tag Replacement History',
+                                style: const TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       if (_canChangeEarTag)
                         TextButton.icon(
                           onPressed: () => _showChangeEarTagDialog(cow),
                           icon: const Icon(Icons.add, size: 16),
-                          label: const Text('Replace', style: TextStyle(fontSize: 12)),
+                          label: Text(
+                            AppTranslations.currentLocale.value == 'kn'
+                                ? 'ಬದಲಾಯಿಸಿ'
+                                : 'Replace',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                             visualDensity: VisualDensity.compact,

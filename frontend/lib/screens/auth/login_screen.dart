@@ -152,6 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   // Role Selector Dropdown
                   DropdownButtonFormField<String?>(
                     initialValue: _selectedRole,
+                    isExpanded: true,
                     decoration: InputDecoration(
                       labelText: 'select_role'.tr,
                       prefixIcon: const Icon(Icons.badge_outlined),
@@ -159,12 +160,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     items: [
                       DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('auto_detect_role'.tr),
+                        child: Text(
+                          'auto_detect_role'.tr,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       ..._roles.map(
                         (r) => DropdownMenuItem<String?>(
                           value: r['value'],
-                          child: Text('${(r['role_key'] ?? '').tr} (${r['uid']})'),
+                          child: Text(
+                            '${(r['role_key'] ?? '').tr} (${r['uid']})',
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ],
@@ -304,9 +311,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 16),
 
-                  // Navigate to Staff Registration
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'Staff Registration (Vet / Field / Dairy / Insurance): ',
