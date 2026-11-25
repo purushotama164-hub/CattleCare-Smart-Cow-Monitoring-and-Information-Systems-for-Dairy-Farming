@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/core/api_client.dart';
 import 'package:frontend/core/app_translations.dart';
+import 'package:frontend/core/constants.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/models/user_model.dart';
 import 'package:frontend/screens/auth/register_screen.dart';
 import 'package:frontend/services/auth_service.dart';
 import 'package:frontend/widgets/language_switch_button.dart';
 import 'package:frontend/widgets/mother_calf_logo.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -29,38 +32,35 @@ class _LoginScreenState extends State<LoginScreen> {
       'value': 'veterinarian',
       'label': 'Veterinary Doctor',
       'role_key': 'role_veterinarian',
-      'uid': 'VET-001',
-      'email': 'vet@cattlecare.com',
     },
     {
       'value': 'field_worker',
       'label': 'Field Worker (Field Vet)',
       'role_key': 'role_field_worker',
-      'uid': 'FLD-001',
-      'email': 'field@cattlecare.com',
     },
     {
       'value': 'farmer',
       'label': 'Farmer',
       'role_key': 'role_farmer',
-      'uid': 'FRM-001',
-      'email': 'farmer@cattlecare.com',
     },
     {
       'value': 'insurance_agent',
       'label': 'Insurance People',
       'role_key': 'role_insurance_agent',
-      'uid': 'INS-001',
-      'email': 'insurance@cattlecare.com',
     },
     {
       'value': 'dairy_person',
       'label': 'Dairy People',
       'role_key': 'role_dairy_person',
-      'uid': 'DRY-001',
-      'email': 'dairy@cattlecare.com',
     },
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Ensure API client loads any saved server host
+    ApiClient.init();
+  }
 
   @override
   void dispose() {
@@ -75,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     final result = await _authService.login(
-      email: _identifierController.text,
+      email: _identifierController.text.trim(),
       password: _passwordController.text,
       role: _selectedRole,
     );
@@ -102,9 +102,92 @@ class _LoginScreenState extends State<LoginScreen> {
         SnackBar(
           content: Text(result['message'] ?? 'Login failed'),
           backgroundColor: Colors.red.shade700,
+          duration: const Duration(seconds: 4),
+          action: SnackBarAction(
+            label: 'Server IP',
+            textColor: Colors.white,
+            onPressed: _showServerSettingsDialog,
+          ),
         ),
       );
     }
+  }
+
+  void _showServerSettingsDialog() {
+    final controller = TextEditingController(text: AppConstants.apiBaseUrl);
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.dns, color: CattleCareTheme.dairyGreen),
+            SizedBox(width: 8),
+            Text('Server Host Settings', style: TextStyle(fontSize: 17)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Configure the FastAPI backend URL. By default, automatic failover selects between 127.0.0.1 and 10.0.2.2.',
+              style: TextStyle(fontSize: 12.5),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(
+                labelText: 'Backend API Base URL',
+                hintText: 'http://10.0.2.2:8000/api/v1',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              children: [
+                ActionChip(
+                  label: const Text('127.0.0.1:8000', style: TextStyle(fontSize: 11)),
+                  onPressed: () =>
+                      controller.text = 'http://127.0.0.1:8000/api/v1',
+                ),
+                ActionChip(
+                  label: const Text('10.0.2.2:8000', style: TextStyle(fontSize: 11)),
+                  onPressed: () =>
+                      controller.text = 'http://10.0.2.2:8000/api/v1',
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final newUrl = controller.text.trim();
+              if (newUrl.isNotEmpty) {
+                AppConstants.setBaseUrl(newUrl);
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.setString(AppConstants.customServerUrlKey, newUrl);
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Server URL set to: $newUrl'),
+                      backgroundColor: CattleCareTheme.dairyGreen,
+                    ),
+                  );
+                }
+              }
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -120,18 +203,29 @@ class _LoginScreenState extends State<LoginScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Language Switcher (English / Kannada)
-                  const Align(
-                    alignment: Alignment.centerRight,
-                    child: LanguageSwitchPill(),
+                  // Top Controls: Server settings button & Language Switcher
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          Icons.dns_outlined,
+                          size: 22,
+                          color: Colors.grey.shade600,
+                        ),
+                        tooltip: 'Server Connection Settings',
+                        onPressed: _showServerSettingsDialog,
+                      ),
+                      const LanguageSwitchPill(),
+                    ],
                   ),
                   const SizedBox(height: 10),
 
-                  // Mother Cow with Small Calf Logo
+                  // Application Logo (Uploaded Emblem)
                   const Center(
-                    child: MotherCalfLogo(size: 92),
+                    child: MotherCalfLogo(size: 96),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
                     'app_name'.tr,
                     textAlign: TextAlign.center,
@@ -149,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  // Role Selector Dropdown
+                  // Role Selector Dropdown (Does NOT auto-fill credentials)
                   DropdownButtonFormField<String?>(
                     initialValue: _selectedRole,
                     isExpanded: true,
@@ -169,7 +263,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         (r) => DropdownMenuItem<String?>(
                           value: r['value'],
                           child: Text(
-                            '${(r['role_key'] ?? '').tr} (${r['uid']})',
+                            (r['role_key'] ?? '').tr,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -179,9 +273,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       setState(() => _selectedRole = val);
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
-                  // User ID or Email Field
+                  // User ID or Email Field (User enters their own credentials)
                   TextFormField(
                     controller: _identifierController,
                     decoration: InputDecoration(
@@ -197,16 +291,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
 
-                  // Password Field
+                  // Password Field (No default password helper)
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       labelText: 'password_label'.tr,
                       prefixIcon: const Icon(Icons.lock_outline),
-                      helperText: 'Default password is password123',
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword ? Icons.visibility_off : Icons.visibility,
@@ -223,76 +316,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 18),
-
-                  // Quick Role Login Selector Card (Tap to auto-fill User ID)
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: CattleCareTheme.dairyGreen.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: CattleCareTheme.dairyGreen.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.touch_app, size: 16, color: CattleCareTheme.dairyGreen),
-                            const SizedBox(width: 6),
-                            Text(
-                              'quick_credentials_title'.tr,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: CattleCareTheme.dairyGreen,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: _roles.map((r) {
-                            final isSelected = _identifierController.text == r['uid'];
-                            return ChoiceChip(
-                              avatar: CircleAvatar(
-                                radius: 10,
-                                backgroundColor: isSelected ? Colors.white : CattleCareTheme.dairyGreen,
-                                child: Text(
-                                  r['uid']!.substring(0, 1),
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.bold,
-                                    color: isSelected ? CattleCareTheme.dairyGreen : Colors.white,
-                                  ),
-                                ),
-                              ),
-                              label: Text('${(r['role_key'] ?? '').tr} (${r['uid']})'),
-                              selected: isSelected,
-                              selectedColor: CattleCareTheme.dairyGreen,
-                              labelStyle: TextStyle(
-                                fontSize: 11.5,
-                                color: isSelected ? Colors.white : Colors.black87,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                              ),
-                              onSelected: (_) {
-                                setState(() {
-                                  _selectedRole = r['value'];
-                                  _identifierController.text = r['uid']!;
-                                  _passwordController.text = 'password123';
-                                });
-                              },
-                            );
-                          }).toList(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 24),
 
                   // Submit Button
                   ElevatedButton(
@@ -309,7 +333,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         : Text('sign_in'.tr),
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 20),
 
                   Wrap(
                     alignment: WrapAlignment.center,
@@ -337,7 +361,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   Text(
                     'Note: Farmers are registered exclusively by Dairy People.',
                     textAlign: TextAlign.center,

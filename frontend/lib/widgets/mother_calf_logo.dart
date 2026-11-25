@@ -6,28 +6,53 @@ class MotherCalfLogo extends StatelessWidget {
   final double size;
   final Color color;
   final Color? backgroundColor;
+  final bool showShadow;
 
   const MotherCalfLogo({
     super.key,
     this.size = 76.0,
     this.color = CattleCareTheme.dairyGreen,
     this.backgroundColor,
+    this.showShadow = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bg = backgroundColor ?? color.withValues(alpha: 0.12);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: bg,
+        color: backgroundColor ?? Colors.white,
         shape: BoxShape.circle,
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 2),
+        border: Border.all(
+          color: color.withValues(alpha: 0.25),
+          width: 2,
+        ),
+        boxShadow: showShadow
+            ? [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
       ),
-      padding: EdgeInsets.all(size * 0.12),
-      child: CustomPaint(
-        painter: _MotherCalfPainter(color: color),
+      child: ClipOval(
+        child: Image.asset(
+          'assets/images/app_logo.png',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) {
+            return Padding(
+              padding: EdgeInsets.all(size * 0.12),
+              child: CustomPaint(
+                painter: _MotherCalfPainter(color: color),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

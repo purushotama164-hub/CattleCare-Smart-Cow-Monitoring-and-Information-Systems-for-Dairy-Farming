@@ -1,12 +1,12 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:frontend/core/constants.dart';
+import 'package:frontend/core/api_client.dart';
 import 'package:frontend/models/cattle_model.dart';
 import 'package:frontend/models/records_model.dart';
 import 'package:frontend/services/auth_service.dart';
 
 class CattleService {
   final _authService = AuthService();
+  final _api = ApiClient();
 
   Future<Map<String, String>> _getAuthHeaders() async {
     final token = await _authService.getToken();
@@ -30,10 +30,11 @@ class CattleService {
       queryParams['status'] = status.toLowerCase();
     }
 
-    final uri = Uri.parse('${AppConstants.apiBaseUrl}/cattle/')
-        .replace(queryParameters: queryParams.isNotEmpty ? queryParams : null);
-
-    final response = await http.get(uri, headers: headers);
+    final response = await _api.get(
+      '/cattle/',
+      headers: headers,
+      queryParameters: queryParams.isNotEmpty ? queryParams : null,
+    );
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
@@ -45,8 +46,8 @@ class CattleService {
 
   Future<CattleModel?> getCattleById(int cattleId) async {
     final headers = await _getAuthHeaders();
-    final response = await http.get(
-      Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId'),
+    final response = await _api.get(
+      '/cattle/$cattleId',
       headers: headers,
     );
     if (response.statusCode == 200) {
@@ -71,8 +72,8 @@ class CattleService {
     final headers = await _getAuthHeaders();
 
     try {
-      final response = await http.post(
-        Uri.parse('${AppConstants.apiBaseUrl}/cattle/'),
+      final response = await _api.post(
+        '/cattle/',
         headers: headers,
         body: jsonEncode({
           'tag_id': tagId.trim().toUpperCase(),
@@ -107,8 +108,8 @@ class CattleService {
 
   Future<CattleModel?> getCattleByTag(String tagId) async {
     final headers = await _getAuthHeaders();
-    final response = await http.get(
-      Uri.parse('${AppConstants.apiBaseUrl}/cattle/tag/${tagId.trim().toUpperCase()}'),
+    final response = await _api.get(
+      '/cattle/tag/${tagId.trim().toUpperCase()}',
       headers: headers,
     );
 
@@ -149,8 +150,8 @@ class CattleService {
         bodyMap['valuation_amount'] = valuationAmount;
       }
 
-      final response = await http.put(
-        Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId'),
+      final response = await _api.put(
+        '/cattle/$cattleId',
         headers: headers,
         body: jsonEncode(bodyMap),
       );
@@ -181,8 +182,8 @@ class CattleService {
   }) async {
     final headers = await _getAuthHeaders();
     try {
-      final response = await http.post(
-        Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId/sell'),
+      final response = await _api.post(
+        '/cattle/$cattleId/sell',
         headers: headers,
         body: jsonEncode({
           'buyer_name': buyerName.trim(),
@@ -215,8 +216,8 @@ class CattleService {
   Future<List<CattleSaleModel>> getCattleSales(int cattleId) async {
     final headers = await _getAuthHeaders();
     try {
-      final response = await http.get(
-        Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId/sales'),
+      final response = await _api.get(
+        '/cattle/$cattleId/sales',
         headers: headers,
       );
       if (response.statusCode == 200) {
@@ -238,8 +239,8 @@ class CattleService {
   }) async {
     final headers = await _getAuthHeaders();
     try {
-      final response = await http.post(
-        Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId/change-tag'),
+      final response = await _api.post(
+        '/cattle/$cattleId/change-tag',
         headers: headers,
         body: jsonEncode({
           'new_tag_id': newTagId.trim().toUpperCase(),
@@ -266,8 +267,8 @@ class CattleService {
   Future<List<TagReplacementModel>> getTagHistory(int cattleId) async {
     final headers = await _getAuthHeaders();
     try {
-      final response = await http.get(
-        Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId/tag-history'),
+      final response = await _api.get(
+        '/cattle/$cattleId/tag-history',
         headers: headers,
       );
       if (response.statusCode == 200) {
@@ -283,8 +284,8 @@ class CattleService {
   Future<Map<String, dynamic>?> getHealthCertificate(int cattleId) async {
     final headers = await _getAuthHeaders();
     try {
-      final response = await http.get(
-        Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId/health-certificate'),
+      final response = await _api.get(
+        '/cattle/$cattleId/health-certificate',
         headers: headers,
       );
       if (response.statusCode == 200) {

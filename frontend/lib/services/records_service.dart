@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:frontend/core/constants.dart';
+import 'package:frontend/core/api_client.dart';
 import 'package:frontend/models/records_model.dart';
 import 'package:frontend/services/auth_service.dart';
 
 class RecordsService {
   final _authService = AuthService();
+  final _api = ApiClient();
 
   Future<Map<String, String>> _getAuthHeaders() async {
     final token = await _authService.getToken();
@@ -18,8 +18,8 @@ class RecordsService {
   // ---------------- HEALTH RECORDS ----------------
   Future<List<HealthRecordModel>> getHealthRecords(int cattleId) async {
     final headers = await _getAuthHeaders();
-    final res = await http.get(
-      Uri.parse('${AppConstants.apiBaseUrl}/health-records/cattle/$cattleId'),
+    final res = await _api.get(
+      '/health-records/cattle/$cattleId',
       headers: headers,
     );
     if (res.statusCode == 200) {
@@ -39,8 +39,8 @@ class RecordsService {
     String? notes,
   }) async {
     final headers = await _getAuthHeaders();
-    final res = await http.post(
-      Uri.parse('${AppConstants.apiBaseUrl}/health-records/'),
+    final res = await _api.post(
+      '/health-records/',
       headers: headers,
       body: jsonEncode({
         'cattle_id': cattleId,
@@ -59,8 +59,8 @@ class RecordsService {
   // ---------------- VACCINATIONS ----------------
   Future<List<VaccinationModel>> getVaccinations(int cattleId) async {
     final headers = await _getAuthHeaders();
-    final res = await http.get(
-      Uri.parse('${AppConstants.apiBaseUrl}/vaccinations/cattle/$cattleId'),
+    final res = await _api.get(
+      '/vaccinations/cattle/$cattleId',
       headers: headers,
     );
     if (res.statusCode == 200) {
@@ -80,8 +80,8 @@ class RecordsService {
     String? remarks,
   }) async {
     final headers = await _getAuthHeaders();
-    final res = await http.post(
-      Uri.parse('${AppConstants.apiBaseUrl}/vaccinations/'),
+    final res = await _api.post(
+      '/vaccinations/',
       headers: headers,
       body: jsonEncode({
         'cattle_id': cattleId,
@@ -99,8 +99,8 @@ class RecordsService {
   // ---------------- BREEDING ----------------
   Future<List<BreedingRecordModel>> getBreedingRecords(int cattleId) async {
     final headers = await _getAuthHeaders();
-    final res = await http.get(
-      Uri.parse('${AppConstants.apiBaseUrl}/breeding/cattle/$cattleId'),
+    final res = await _api.get(
+      '/breeding/cattle/$cattleId',
       headers: headers,
     );
     if (res.statusCode == 200) {
@@ -118,8 +118,8 @@ class RecordsService {
     String? notes,
   }) async {
     final headers = await _getAuthHeaders();
-    final res = await http.post(
-      Uri.parse('${AppConstants.apiBaseUrl}/breeding/'),
+    final res = await _api.post(
+      '/breeding/',
       headers: headers,
       body: jsonEncode({
         'cattle_id': cattleId,
@@ -138,8 +138,8 @@ class RecordsService {
     String? pregnancyCheckDate,
   }) async {
     final headers = await _getAuthHeaders();
-    final res = await http.put(
-      Uri.parse('${AppConstants.apiBaseUrl}/breeding/$recordId'),
+    final res = await _api.put(
+      '/breeding/$recordId',
       headers: headers,
       body: jsonEncode({
         'is_pregnant': isPregnant,
@@ -153,8 +153,8 @@ class RecordsService {
   // ---------------- INSURANCE POLICIES ----------------
   Future<List<InsurancePolicyModel>> getInsurancePolicies(int cattleId) async {
     final headers = await _getAuthHeaders();
-    final res = await http.get(
-      Uri.parse('${AppConstants.apiBaseUrl}/insurance/cattle/$cattleId'),
+    final res = await _api.get(
+      '/insurance/cattle/$cattleId',
       headers: headers,
     );
     if (res.statusCode == 200) {
@@ -175,8 +175,8 @@ class RecordsService {
   }) async {
     final headers = await _getAuthHeaders();
     try {
-      final res = await http.post(
-        Uri.parse('${AppConstants.apiBaseUrl}/insurance/'),
+      final res = await _api.post(
+        '/insurance/',
         headers: headers,
         body: jsonEncode({
           'cattle_id': cattleId,

@@ -1,10 +1,12 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:frontend/core/api_client.dart';
 import 'package:frontend/core/constants.dart';
 import 'package:frontend/models/user_model.dart';
 
 class AuthService {
+  final _api = ApiClient();
+
   // Register a new staff user (Vet Doctor, Field Worker, Insurance People, Dairy People)
   Future<Map<String, dynamic>> register({
     required String email,
@@ -21,8 +23,8 @@ class AuthService {
         headers['Authorization'] = 'Bearer $token';
       }
 
-      final response = await http.post(
-        Uri.parse('${AppConstants.apiBaseUrl}/auth/register'),
+      final response = await _api.post(
+        '/auth/register',
         headers: headers,
         body: jsonEncode({
           'email': email.trim().toLowerCase(),
@@ -49,7 +51,8 @@ class AuthService {
     } catch (e) {
       return {
         'success': false,
-        'message': 'Cannot reach server. Ensure FastAPI is running.',
+        'message':
+            'Cannot reach server (${AppConstants.apiBaseUrl}). Ensure FastAPI is running on port 8000.',
       };
     }
   }
@@ -64,8 +67,8 @@ class AuthService {
   }) async {
     try {
       final token = await getToken();
-      final response = await http.post(
-        Uri.parse('${AppConstants.apiBaseUrl}/auth/register-farmer'),
+      final response = await _api.post(
+        '/auth/register-farmer',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${token ?? ''}',
@@ -92,7 +95,11 @@ class AuthService {
         };
       }
     } catch (e) {
-      return {'success': false, 'message': 'Network error: $e'};
+      return {
+        'success': false,
+        'message':
+            'Cannot reach server (${AppConstants.apiBaseUrl}). Ensure FastAPI is running.',
+      };
     }
   }
 
@@ -111,8 +118,8 @@ class AuthService {
         bodyMap['role'] = role;
       }
 
-      final response = await http.post(
-        Uri.parse('${AppConstants.apiBaseUrl}/auth/login/json'),
+      final response = await _api.post(
+        '/auth/login/json',
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(bodyMap),
       );
@@ -140,7 +147,8 @@ class AuthService {
     } catch (e) {
       return {
         'success': false,
-        'message': 'Cannot reach server. Check network connection.',
+        'message':
+            'Cannot reach server at ${AppConstants.apiBaseUrl}. Ensure FastAPI backend is running.',
       };
     }
   }
@@ -184,8 +192,8 @@ class AuthService {
   Future<Map<String, dynamic>> getUsersDirectory() async {
     try {
       final token = await getToken();
-      final response = await http.get(
-        Uri.parse('${AppConstants.apiBaseUrl}/auth/users'),
+      final response = await _api.get(
+        '/auth/users',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${token ?? ''}',
@@ -242,8 +250,8 @@ class AuthService {
         bodyMap['password'] = newPassword.trim();
       }
 
-      final response = await http.put(
-        Uri.parse('${AppConstants.apiBaseUrl}/auth/farmers/$farmerId'),
+      final response = await _api.put(
+        '/auth/farmers/$farmerId',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${token ?? ''}',
