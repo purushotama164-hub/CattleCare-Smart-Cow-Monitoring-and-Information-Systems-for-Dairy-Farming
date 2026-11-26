@@ -21,8 +21,10 @@ from app.schemas.cattle import (
     TagReplacementCreate,
     TagReplacementResponse,
 )
+import os
+import uuid
 from app.services.ml_service import ml_predictor
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
 router = APIRouter(prefix="/cattle", tags=["Cattle Management"])
@@ -104,6 +106,7 @@ def add_cattle(
         location_or_shed=cattle_in.location_or_shed,
         notes=cattle_in.notes,
         valuation_amount=cattle_in.valuation_amount,
+        image_url=cattle_in.image_url,
     )
     db.add(cattle)
     db.commit()
@@ -322,6 +325,45 @@ def update_cattle(
             value = value.strip()
         setattr(cattle, field, value)
 
+    db.commit()
+    db.refresh(cattle)
+    return cattle
+
+
+@router.post(
+    "/{cattle_id}/image",
+    response_model=CattleResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def upload_cattle_image(
+    cattle_id: int,
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[Session, Depends(get_db)],
+    file: UploadFile = File(...),
+):
+    """Upload a cow photo for visual reference and identification."""
+    cattle = db.query(Cattle).filter(Cattle.id == cattle_id).first()
+    if not cattle:
+        raise HTTPException(status_code=404, detail="Cattle not found")
+
+    ext = os.path.splitext(file.filename)[1].lower() if file.filename else ".jpg"
+    if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
+        ext = ".jpg"
+
+    uploads_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "uploads", "cattle")
+    )
+    os.makedirs(uploads_dir, exist_ok=True)
+
+    filename = f"cow_{cattle.id}_{uuid.uuid4().hex[:8]}{ext}"
+    dest_path = os.path.join(uploads_dir, filename)
+
+    contents = await file.read()
+    with open(dest_path, "wb") as f:
+        f.write(contents)
+
+    rel_url = f"/uploads/cattle/{filename}"
+    cattle.image_url = rel_url
     db.commit()
     db.refresh(cattle)
     return cattle

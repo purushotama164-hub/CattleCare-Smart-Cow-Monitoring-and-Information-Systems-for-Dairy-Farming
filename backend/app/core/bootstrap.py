@@ -61,6 +61,9 @@ def run_schema_and_seed_bootstrap():
         conn.execute(
             text("ALTER TABLE cattle ADD COLUMN IF NOT EXISTS buyer_contact VARCHAR(50)")
         )
+        conn.execute(
+            text("ALTER TABLE cattle ADD COLUMN IF NOT EXISTS image_url TEXT")
+        )
 
     Base.metadata.create_all(bind=engine)
 

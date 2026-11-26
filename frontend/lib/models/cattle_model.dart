@@ -14,6 +14,7 @@ class CattleModel {
   final String? lastSaleDate;
   final String? buyerName;
   final String? buyerContact;
+  final String? imageUrl;
   final DateTime? createdAt;
 
   CattleModel({
@@ -32,6 +33,7 @@ class CattleModel {
     this.lastSaleDate,
     this.buyerName,
     this.buyerContact,
+    this.imageUrl,
     this.createdAt,
   });
 
@@ -58,10 +60,22 @@ class CattleModel {
       lastSaleDate: json['last_sale_date'] as String?,
       buyerName: json['buyer_name'] as String?,
       buyerContact: json['buyer_contact'] as String?,
+      imageUrl: json['image_url'] as String?,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at'] as String)
           : null,
     );
+  }
+
+  String? getFullImageUrl(String apiBase) {
+    if (imageUrl == null || imageUrl!.isEmpty) return null;
+    if (imageUrl!.startsWith('http://') ||
+        imageUrl!.startsWith('https://') ||
+        imageUrl!.startsWith('data:')) {
+      return imageUrl;
+    }
+    final hostRoot = apiBase.replaceAll(RegExp(r'/api/v1/?$'), '');
+    return '$hostRoot$imageUrl';
   }
 
   Map<String, dynamic> toJson() {
@@ -76,6 +90,7 @@ class CattleModel {
       'location_or_shed': locationOrShed,
       'notes': notes,
       'valuation_amount': valuationAmount,
+      'image_url': imageUrl,
     };
   }
 }

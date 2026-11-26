@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:frontend/core/app_translations.dart';
+import 'package:frontend/core/constants.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/models/cattle_model.dart';
 import 'package:frontend/models/records_model.dart';
@@ -766,6 +767,204 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
     );
   }
 
+  void _showPhotoUploadDialog(CattleModel cow) {
+    final urlController = TextEditingController(text: cow.imageUrl ?? '');
+    String selectedUrl = cow.imageUrl ?? '';
+    bool isSaving = false;
+
+    final sampleBreedPhotos = [
+      {
+        'breed': 'Gir Cow',
+        'url':
+            'https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=800',
+        'desc': 'Reddish brown, dome head, long pendulous ears'
+      },
+      {
+        'breed': 'Sahiwal Cow',
+        'url':
+            'https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=800',
+        'desc': 'Reddish dun, dairy breed of Punjab / Rajasthan'
+      },
+      {
+        'breed': 'Jersey Cow',
+        'url':
+            'https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800',
+        'desc': 'Fawn-colored dairy cow, high butterfat yield'
+      },
+      {
+        'breed': 'Holstein Friesian (HF)',
+        'url':
+            'https://images.unsplash.com/photo-1527153857715-3908f2ae5e81?w=800',
+        'desc': 'Classic black & white markings, high milk yield'
+      },
+      {
+        'breed': 'Kankrej / Zebu',
+        'url':
+            'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=800',
+        'desc': 'Silver grey, powerful horns, resilient dual-purpose'
+      },
+    ];
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Row(
+            children: [
+              const Icon(Icons.add_a_photo, color: CattleCareTheme.dairyGreen),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('Cow Identification Photo (${cow.tagId})',
+                    style: const TextStyle(fontSize: 17)),
+              ),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Upload or select a reference photo to visually identify this cow and its physical markings.',
+                  style: TextStyle(fontSize: 12.5),
+                ),
+                const SizedBox(height: 12),
+                if (selectedUrl.isNotEmpty) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      selectedUrl.startsWith('http')
+                          ? selectedUrl
+                          : cow.getFullImageUrl(AppConstants.apiBaseUrl) ??
+                              selectedUrl,
+                      height: 140,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        height: 140,
+                        color: Colors.grey.shade200,
+                        alignment: Alignment.center,
+                        child: const Text('Unable to preview photo'),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                TextField(
+                  controller: urlController,
+                  decoration: InputDecoration(
+                    labelText: 'Photo URL / Image Link',
+                    hintText: 'https://...',
+                    prefixIcon: const Icon(Icons.link),
+                    suffixIcon: urlController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              setDialogState(() {
+                                urlController.clear();
+                                selectedUrl = '';
+                              });
+                            },
+                          )
+                        : null,
+                  ),
+                  onChanged: (val) {
+                    setDialogState(() => selectedUrl = val.trim());
+                  },
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Or pick breed reference photo:',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: sampleBreedPhotos.map((s) {
+                    final isSel = selectedUrl == s['url'];
+                    return ChoiceChip(
+                      label: Text(s['breed']!),
+                      selected: isSel,
+                      selectedColor: CattleCareTheme.dairyGreen,
+                      labelStyle: TextStyle(
+                        color: isSel ? Colors.white : Colors.black87,
+                        fontSize: 12,
+                      ),
+                      onSelected: (val) {
+                        setDialogState(() {
+                          selectedUrl = s['url']!;
+                          urlController.text = s['url']!;
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: isSaving
+                  ? null
+                  : () async {
+                      setDialogState(() => isSaving = true);
+                      final result = await _cattleService.updateCattle(
+                        cattleId: cow.id,
+                        breed: cow.breed,
+                        gender: cow.gender,
+                        status: cow.status,
+                        name: cow.name,
+                        dateOfBirth: cow.dateOfBirth,
+                        locationOrShed: cow.locationOrShed,
+                        notes: cow.notes,
+                        valuationAmount: cow.valuationAmount,
+                        imageUrl: selectedUrl.trim(),
+                      );
+                      setDialogState(() => isSaving = false);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      if (result['success'] == true) {
+                        _loadAllRecords();
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                  'Cow photo updated for visual identification!'),
+                              backgroundColor: CattleCareTheme.dairyGreen,
+                            ),
+                          );
+                        }
+                      } else {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(result['message'] ??
+                                  'Failed to update photo'),
+                              backgroundColor: Colors.red.shade700,
+                            ),
+                          );
+                        }
+                      }
+                    },
+              child: isSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                          color: Colors.white, strokeWidth: 2),
+                    )
+                  : const Text('Save Photo'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ---------------- TAB 1: OVERVIEW ----------------
   Widget _buildOverviewTab(CattleModel cow) {
     return SingleChildScrollView(
@@ -773,15 +972,74 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
       child: Column(
         children: [
           Card(
+            clipBehavior: Clip.antiAlias,
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 children: [
-                  const MotherCalfLogo(size: 74),
-                  const SizedBox(height: 10),
+                  // Cow Identification Photo Banner
+                  Builder(
+                    builder: (_) {
+                      final fullImg =
+                          cow.getFullImageUrl(AppConstants.apiBaseUrl);
+                      if (fullImg != null && fullImg.isNotEmpty) {
+                        return Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.network(
+                                fullImg,
+                                width: double.infinity,
+                                height: 200,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const MotherCalfLogo(size: 74),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor:
+                                      Colors.black.withValues(alpha: 0.7),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  textStyle: const TextStyle(fontSize: 12),
+                                ),
+                                onPressed: () => _showPhotoUploadDialog(cow),
+                                icon: const Icon(Icons.camera_alt, size: 14),
+                                label: const Text('Change Photo'),
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+                      return Column(
+                        children: [
+                          const MotherCalfLogo(size: 74),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: CattleCareTheme.dairyGreen,
+                              side: const BorderSide(
+                                  color: CattleCareTheme.dairyGreen),
+                            ),
+                            onPressed: () => _showPhotoUploadDialog(cow),
+                            icon: const Icon(Icons.add_a_photo, size: 16),
+                            label: const Text(
+                                'Upload Cow Photo for Identification'),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
                   Text(
                     cow.name ?? 'Cow ${cow.tagId}',
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Row(

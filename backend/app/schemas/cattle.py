@@ -16,6 +16,7 @@ class CattleCreate(BaseModel):
     location_or_shed: str | None = Field(None, max_length=100, example="Shed A - Stall 4")
     notes: str | None = Field(None, example="High milk yield, calm temperament")
     valuation_amount: Decimal | None = Field(None, ge=0, description="Valuable amount of cow set by Dairy People")
+    image_url: str | None = Field(None, description="Cow photo URL or base64 image data for visual identification")
 
 
 class CattleUpdate(BaseModel):
@@ -27,6 +28,7 @@ class CattleUpdate(BaseModel):
     location_or_shed: str | None = Field(None, max_length=100)
     notes: str | None = None
     valuation_amount: Decimal | None = Field(None, ge=0, description="Valuable amount of the cow (in ₹)")
+    image_url: str | None = Field(None, description="Updated cow photo URL or base64 image data")
 
 
 class CattleSaleCreate(BaseModel):
@@ -90,10 +92,17 @@ class CattleResponse(BaseModel):
     last_sale_date: date | None = None
     buyer_name: str | None = None
     buyer_contact: str | None = None
+    image_url: str | None = None
     created_at: datetime
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CattleImageUploadResponse(BaseModel):
+    success: bool
+    image_url: str
+    message: str
 
 
 class CattleHealthCertificateResponse(BaseModel):

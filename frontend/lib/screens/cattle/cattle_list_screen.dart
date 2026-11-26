@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/core/constants.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/models/cattle_model.dart';
 import 'package:frontend/screens/cattle/add_cattle_screen.dart';
@@ -235,7 +236,25 @@ class _CattleListScreenState extends State<CattleListScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const MotherCalfLogo(size: 52),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Builder(
+                  builder: (_) {
+                    final fullImg = cow.getFullImageUrl(AppConstants.apiBaseUrl);
+                    if (fullImg != null && fullImg.isNotEmpty) {
+                      return Image.network(
+                        fullImg,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const MotherCalfLogo(size: 56),
+                      );
+                    }
+                    return const MotherCalfLogo(size: 56);
+                  },
+                ),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

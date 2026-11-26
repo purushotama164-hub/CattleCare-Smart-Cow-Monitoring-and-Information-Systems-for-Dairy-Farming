@@ -54,6 +54,8 @@ class Cattle(Base):
     last_sale_date = Column(Date, nullable=True)
     buyer_name = Column(String(120), nullable=True)
     buyer_contact = Column(String(50), nullable=True)
+    # Cow Photo for Visual Reference & Identification
+    image_url = Column(Text, nullable=True)
 
     created_at = Column(
         DateTime(timezone=True), server_default=func.now(), nullable=False

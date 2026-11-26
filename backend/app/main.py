@@ -46,6 +46,13 @@ app.include_router(breeding.router, prefix="/api/v1")
 app.include_router(insurance.router, prefix="/api/v1")
 app.include_router(ml_risk.router, prefix="/api/v1")
 
+# Mount uploads directory for cow reference photos and identification documents
+import os
+from fastapi.staticfiles import StaticFiles
+_uploads_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "uploads"))
+os.makedirs(os.path.join(_uploads_dir, "cattle"), exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=_uploads_dir), name="uploads")
+
 
 @app.get("/")
 def read_root():

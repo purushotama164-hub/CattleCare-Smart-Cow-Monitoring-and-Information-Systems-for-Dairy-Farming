@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'package:frontend/core/api_client.dart';
+import 'package:frontend/core/constants.dart';
 import 'package:frontend/models/cattle_model.dart';
 import 'package:frontend/models/records_model.dart';
 import 'package:frontend/services/auth_service.dart';
@@ -68,6 +70,7 @@ class CattleService {
     String status = 'active',
     String? locationOrShed,
     String? notes,
+    String? imageUrl,
   }) async {
     final headers = await _getAuthHeaders();
 
@@ -88,6 +91,7 @@ class CattleService {
           'status': status,
           'location_or_shed': locationOrShed?.trim(),
           'notes': notes?.trim(),
+          'image_url': imageUrl?.trim().isNotEmpty == true ? imageUrl!.trim() : null,
         }),
       );
 
@@ -119,7 +123,7 @@ class CattleService {
     return null;
   }
 
-  // Update existing cattle profile, lifecycle status, and Dairy valuation amount
+  // Update existing cattle profile, lifecycle status, Dairy valuation amount, and image URL
   Future<Map<String, dynamic>> updateCattle({
     required int cattleId,
     String? name,
@@ -130,6 +134,7 @@ class CattleService {
     String? locationOrShed,
     String? notes,
     double? valuationAmount,
+    String? imageUrl,
   }) async {
     final headers = await _getAuthHeaders();
     try {
@@ -149,6 +154,9 @@ class CattleService {
       if (valuationAmount != null) {
         bodyMap['valuation_amount'] = valuationAmount;
       }
+      if (imageUrl != null) {
+        bodyMap['image_url'] = imageUrl.trim().isNotEmpty ? imageUrl.trim() : null;
+      }
 
       final response = await _api.put(
         '/cattle/$cattleId',
@@ -163,6 +171,44 @@ class CattleService {
         return {
           'success': false,
           'message': data['detail'] ?? 'Failed to update cattle profile',
+        };
+      }
+    } catch (e) {
+      return {'success': false, 'message': 'Network error: $e'};
+    }
+  }
+
+  // Upload cow photo for visual reference & identification
+  Future<Map<String, dynamic>> uploadCattleImage({
+    required int cattleId,
+    required List<int> imageBytes,
+    required String filename,
+  }) async {
+    try {
+      final token = await _authService.getToken();
+      final uri = Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId/image');
+      final request = http.MultipartRequest('POST', uri);
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          imageBytes,
+          filename: filename,
+        ),
+      );
+
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+
+      final data = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        return {'success': true, 'data': CattleModel.fromJson(data)};
+      } else {
+        return {
+          'success': false,
+          'message': data['detail'] ?? 'Failed to upload cow photo',
         };
       }
     } catch (e) {
