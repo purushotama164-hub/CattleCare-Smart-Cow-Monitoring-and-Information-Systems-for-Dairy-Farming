@@ -283,3 +283,32 @@ def test_invalid_or_duplicate_ear_tag_change_rejected(
     )
     assert same_res.status_code == 400
     assert "identical" in same_res.json()["detail"]
+
+
+def test_upload_cattle_image_and_general_upload(
+    client, field_worker_headers, test_cattle_id
+):
+    """Field vets/workers & dairy staff can upload a cow camera photo via /upload-image or /{id}/image."""
+    fake_jpg = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9"
+
+    # 1. Pre-registration / general upload
+    res_general = client.post(
+        "/api/v1/cattle/upload-image",
+        headers=field_worker_headers,
+        files={"file": ("camera_snap.jpg", fake_jpg, "image/jpeg")},
+    )
+    assert res_general.status_code == 200
+    gen_data = res_general.json()
+    assert gen_data["image_url"].startswith("/uploads/cattle/cow_snap_")
+    assert gen_data["image_url"].endswith(".jpg")
+
+    # 2. Direct cattle photo upload/replacement
+    res_cattle = client.post(
+        f"/api/v1/cattle/{test_cattle_id}/image",
+        headers=field_worker_headers,
+        files={"file": ("cow_profile.jpg", fake_jpg, "image/jpeg")},
+    )
+    assert res_cattle.status_code == 200
+    cow_data = res_cattle.json()
+    assert cow_data["image_url"].startswith(f"/uploads/cattle/cow_{test_cattle_id}_")
+

@@ -331,6 +331,35 @@ def update_cattle(
 
 
 @router.post(
+    "/upload-image",
+    status_code=status.HTTP_200_OK,
+)
+async def upload_general_cattle_image(
+    current_user: Annotated[User, Depends(get_current_user)],
+    file: UploadFile = File(...),
+):
+    """Upload a cow photo taken from camera or gallery before or during registration."""
+    ext = os.path.splitext(file.filename)[1].lower() if file.filename else ".jpg"
+    if ext not in [".jpg", ".jpeg", ".png", ".webp"]:
+        ext = ".jpg"
+
+    uploads_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "uploads", "cattle")
+    )
+    os.makedirs(uploads_dir, exist_ok=True)
+
+    filename = f"cow_snap_{uuid.uuid4().hex[:10]}{ext}"
+    dest_path = os.path.join(uploads_dir, filename)
+
+    contents = await file.read()
+    with open(dest_path, "wb") as f:
+        f.write(contents)
+
+    rel_url = f"/uploads/cattle/{filename}"
+    return {"image_url": rel_url, "filename": filename}
+
+
+@router.post(
     "/{cattle_id}/image",
     response_model=CattleResponse,
     status_code=status.HTTP_200_OK,

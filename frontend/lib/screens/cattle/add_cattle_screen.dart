@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:frontend/core/constants.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/services/cattle_service.dart';
 import 'package:frontend/widgets/mother_calf_logo.dart';
@@ -26,6 +28,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
   String _selectedStatus = 'active';
   String? _imageUrl;
   bool _isLoading = false;
+  bool _isUploadingImage = false;
 
   final List<String> _commonBreeds = [
     'Gir',
@@ -82,6 +85,62 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
         _dobController.text =
             "${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}";
       });
+    }
+  }
+
+  Future<void> _pickAndUploadImage(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(
+        source: source,
+        imageQuality: 85,
+        maxWidth: 1200,
+      );
+      if (picked == null) return;
+
+      setState(() => _isUploadingImage = true);
+      final bytes = await picked.readAsBytes();
+      final result = await _cattleService.uploadRawImage(
+        imageBytes: bytes,
+        filename: picked.name,
+      );
+      setState(() => _isUploadingImage = false);
+
+      if (result['success'] == true && result['imageUrl'] != null) {
+        final relUrl = result['imageUrl'] as String;
+        setState(() {
+          _imageUrl = relUrl;
+          _imageController.text = relUrl;
+        });
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Cow photo captured & uploaded successfully!'),
+              backgroundColor: CattleCareTheme.dairyGreen,
+            ),
+          );
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content:
+                  Text(result['message']?.toString() ?? 'Image upload failed'),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      setState(() => _isUploadingImage = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error accessing camera/gallery: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
     }
   }
 
@@ -234,19 +293,70 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Attach a photo or choose a breed reference image for physical markings identification.',
+                        'Capture via camera, pick from gallery, or attach a reference image for visual markings.',
                         style: TextStyle(fontSize: 12, color: Colors.black54),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: _isUploadingImage
+                                  ? null
+                                  : () => _pickAndUploadImage(ImageSource.camera),
+                              icon: _isUploadingImage
+                                  ? const SizedBox(
+                                      width: 14,
+                                      height: 14,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(Icons.camera_alt, size: 18),
+                              label: const Text('Open Camera',
+                                  style: TextStyle(fontSize: 12.5)),
+                              style: ElevatedButton.styleFrom(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: _isUploadingImage
+                                  ? null
+                                  : () =>
+                                      _pickAndUploadImage(ImageSource.gallery),
+                              icon: const Icon(Icons.photo_library_outlined,
+                                  size: 18),
+                              label: const Text('Gallery',
+                                  style: TextStyle(fontSize: 12.5)),
+                              style: OutlinedButton.styleFrom(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10),
+                                foregroundColor: CattleCareTheme.dairyGreen,
+                                side: const BorderSide(
+                                    color: CattleCareTheme.dairyGreen),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 10),
                       if (_imageUrl != null && _imageUrl!.isNotEmpty) ...[
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
                           child: Image.network(
-                            _imageUrl!,
+                            _imageUrl!.startsWith('http')
+                                ? _imageUrl!
+                                : '${AppConstants.apiBaseUrl.replaceFirst('/api/v1', '')}$_imageUrl',
                             height: 130,
                             width: double.infinity,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) => Container(
+                            errorBuilder: (context, error, stackTrace) =>
+                                Container(
                               height: 100,
                               color: Colors.grey.shade200,
                               alignment: Alignment.center,

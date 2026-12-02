@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:frontend/core/app_translations.dart';
 import 'package:frontend/core/constants.dart';
 import 'package:frontend/core/theme.dart';
@@ -771,6 +772,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
     final urlController = TextEditingController(text: cow.imageUrl ?? '');
     String selectedUrl = cow.imageUrl ?? '';
     bool isSaving = false;
+    bool isUploading = false;
 
     final sampleBreedPhotos = [
       {
@@ -805,6 +807,61 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
       },
     ];
 
+    Future<void> captureAndUpload(
+        ImageSource source, StateSetter setDialogState, BuildContext ctx) async {
+      try {
+        final picker = ImagePicker();
+        final picked = await picker.pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: 1200,
+        );
+        if (picked == null) return;
+
+        setDialogState(() => isUploading = true);
+        final bytes = await picked.readAsBytes();
+        final res = await _cattleService.uploadCattleImage(
+          cattleId: cow.id,
+          imageBytes: bytes,
+          filename: picked.name,
+        );
+        setDialogState(() => isUploading = false);
+
+        if (res['success'] == true) {
+          if (ctx.mounted) Navigator.pop(ctx);
+          _loadAllRecords();
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Cow photo captured & uploaded successfully!'),
+                backgroundColor: CattleCareTheme.dairyGreen,
+              ),
+            );
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content:
+                    Text(res['message']?.toString() ?? 'Photo upload failed'),
+                backgroundColor: Colors.redAccent,
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        setDialogState(() => isUploading = false);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Camera/Gallery error: $e'),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      }
+    }
+
     showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -825,8 +882,50 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Upload or select a reference photo to visually identify this cow and its physical markings.',
+                  'Take a photo using the camera, choose from gallery, or paste a reference URL.',
                   style: TextStyle(fontSize: 12.5),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: (isUploading || isSaving)
+                            ? null
+                            : () => captureAndUpload(
+                                ImageSource.camera, setDialogState, ctx),
+                        icon: isUploading
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.camera_alt, size: 18),
+                        label: const Text('Open Camera',
+                            style: TextStyle(fontSize: 12.5)),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: (isUploading || isSaving)
+                            ? null
+                            : () => captureAndUpload(
+                                ImageSource.gallery, setDialogState, ctx),
+                        icon: const Icon(Icons.photo_library_outlined, size: 18),
+                        label: const Text('Gallery',
+                            style: TextStyle(fontSize: 12.5)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: CattleCareTheme.dairyGreen,
+                          side: const BorderSide(
+                              color: CattleCareTheme.dairyGreen),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 if (selectedUrl.isNotEmpty) ...[
@@ -835,8 +934,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                     child: Image.network(
                       selectedUrl.startsWith('http')
                           ? selectedUrl
-                          : cow.getFullImageUrl(AppConstants.apiBaseUrl) ??
-                              selectedUrl,
+                          : '${AppConstants.apiBaseUrl.replaceFirst('/api/v1', '')}$selectedUrl',
                       height: 140,
                       width: double.infinity,
                       fit: BoxFit.cover,

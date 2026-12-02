@@ -216,6 +216,37 @@ class CattleService {
     }
   }
 
+  // Upload an image file before or during cow registration
+  Future<Map<String, dynamic>> uploadRawImage({
+    required List<int> imageBytes,
+    required String filename,
+  }) async {
+    try {
+      final token = await _authService.getToken();
+      final uri = Uri.parse('${AppConstants.apiBaseUrl}/cattle/upload-image');
+      final request = http.MultipartRequest('POST', uri);
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+      request.files.add(
+        http.MultipartFile.fromBytes('file', imageBytes, filename: filename),
+      );
+      final streamedResponse = await request.send();
+      final response = await http.Response.fromStream(streamedResponse);
+      final data = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        return {'success': true, 'imageUrl': data['image_url'] as String};
+      } else {
+        return {
+          'success': false,
+          'message': data['detail'] ?? 'Failed to upload image',
+        };
+      }
+    } catch (e) {
+      return {'success': false, 'message': 'Network error: $e'};
+    }
+  }
+
   // Sell an existing cow and store the sale transaction in PostgreSQL
   Future<Map<String, dynamic>> sellCattle({
     required int cattleId,
