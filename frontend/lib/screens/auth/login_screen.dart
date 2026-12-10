@@ -8,7 +8,6 @@ import 'package:frontend/screens/auth/register_screen.dart';
 import 'package:frontend/services/auth_service.dart';
 import 'package:frontend/widgets/language_switch_button.dart';
 import 'package:frontend/widgets/mother_calf_logo.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -115,77 +114,200 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _showServerSettingsDialog() {
     final controller = TextEditingController(text: AppConstants.apiBaseUrl);
+    bool isTesting = false;
+    bool? testOk;
+    String? testMessage;
+
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Row(
-          children: [
-            Icon(Icons.dns, color: CattleCareTheme.dairyGreen),
-            SizedBox(width: 8),
-            Text('Server Host Settings', style: TextStyle(fontSize: 17)),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Configure the FastAPI backend URL. By default, automatic failover selects between 127.0.0.1 and 10.0.2.2.',
-              style: TextStyle(fontSize: 12.5),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: controller,
-              decoration: const InputDecoration(
-                labelText: 'Backend API Base URL',
-                hintText: 'http://10.0.2.2:8000/api/v1',
-                border: OutlineInputBorder(),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Row(
+            children: [
+              Icon(Icons.dns, color: CattleCareTheme.dairyGreen),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text('Server Host Settings', style: TextStyle(fontSize: 17)),
               ),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ActionChip(
-                  label: const Text('127.0.0.1:8000', style: TextStyle(fontSize: 11)),
-                  onPressed: () =>
-                      controller.text = 'http://127.0.0.1:8000/api/v1',
+                const Text(
+                  'CattleCare backend runs on port 8000 (not 5000).\n'
+                  '• Real Mobile (Wi-Fi / Hotspot): Use PC IP (e.g. 10.10.64.150:8000)\n'
+                  '• USB Phone (adb reverse): Use 127.0.0.1:8000\n'
+                  '• Android Emulator: Use 10.0.2.2:8000',
+                  style: TextStyle(fontSize: 12, height: 1.35),
                 ),
-                ActionChip(
-                  label: const Text('10.0.2.2:8000', style: TextStyle(fontSize: 11)),
-                  onPressed: () =>
-                      controller.text = 'http://10.0.2.2:8000/api/v1',
+                const SizedBox(height: 12),
+                TextField(
+                  controller: controller,
+                  decoration: const InputDecoration(
+                    labelText: 'PC IP or Backend API URL',
+                    hintText: 'http://10.10.64.150:8000/api/v1',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    ActionChip(
+                      label: const Text('PC Wi-Fi (10.10.64.150:8000)',
+                          style: TextStyle(fontSize: 11)),
+                      onPressed: () {
+                        controller.text = AppConstants.defaultLanBaseUrl;
+                        setDialogState(() {
+                          testOk = null;
+                          testMessage = null;
+                        });
+                      },
+                    ),
+                    ActionChip(
+                      label: const Text('USB / Local (127.0.0.1:8000)',
+                          style: TextStyle(fontSize: 11)),
+                      onPressed: () {
+                        controller.text = 'http://127.0.0.1:8000/api/v1';
+                        setDialogState(() {
+                          testOk = null;
+                          testMessage = null;
+                        });
+                      },
+                    ),
+                    ActionChip(
+                      label: const Text('Emulator (10.0.2.2:8000)',
+                          style: TextStyle(fontSize: 11)),
+                      onPressed: () {
+                        controller.text = 'http://10.0.2.2:8000/api/v1';
+                        setDialogState(() {
+                          testOk = null;
+                          testMessage = null;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: isTesting
+                          ? null
+                          : () async {
+                              setDialogState(() {
+                                isTesting = true;
+                                testMessage = null;
+                              });
+                              final res = await ApiClient().testConnection(controller.text);
+                              if (!ctx.mounted) return;
+                              setDialogState(() {
+                                isTesting = false;
+                                testOk = res['ok'] == true;
+                                testMessage = res['message']?.toString();
+                                if (res['normalizedUrl'] != null) {
+                                  controller.text = res['normalizedUrl'] as String;
+                                }
+                              });
+                            },
+                      icon: isTesting
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.network_check, size: 18),
+                      label: Text(isTesting ? 'Testing...' : 'Test Connection'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: isTesting
+                          ? null
+                          : () async {
+                              setDialogState(() {
+                                isTesting = true;
+                                testMessage = 'Scanning local Wi-Fi/Hotspot for port 8000...';
+                                testOk = null;
+                              });
+                              final found = await ApiClient().discoverWorkingServer();
+                              if (!ctx.mounted) return;
+                              setDialogState(() {
+                                isTesting = false;
+                                if (found != null) {
+                                  controller.text = found;
+                                  testOk = true;
+                                  testMessage = 'Found CattleCare server at $found!';
+                                } else {
+                                  testOk = false;
+                                  testMessage =
+                                      'No CattleCare server found on this Wi-Fi. If using college Wi-Fi, connect PC & phone via Mobile Hotspot or USB cable.';
+                                }
+                              });
+                            },
+                      icon: const Icon(Icons.wifi_find, size: 18),
+                      label: const Text('Auto-Find PC'),
+                    ),
+                  ],
+                ),
+                if (testMessage != null) ...[
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: testOk == true
+                          ? Colors.green.shade50
+                          : Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: testOk == true
+                            ? Colors.green.shade300
+                            : Colors.red.shade300,
+                      ),
+                    ),
+                    child: Text(
+                      testMessage!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: testOk == true
+                            ? Colors.green.shade900
+                            : Colors.red.shade900,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final normalized = AppConstants.normalizeBaseUrl(controller.text);
+                if (normalized.isNotEmpty) {
+                  await ApiClient().saveWorkingUrl(normalized);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Server URL set to: $normalized'),
+                        backgroundColor: CattleCareTheme.dairyGreen,
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Text('Save'),
+            ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final newUrl = controller.text.trim();
-              if (newUrl.isNotEmpty) {
-                AppConstants.setBaseUrl(newUrl);
-                final prefs = await SharedPreferences.getInstance();
-                await prefs.setString(AppConstants.customServerUrlKey, newUrl);
-                if (ctx.mounted) Navigator.pop(ctx);
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Server URL set to: $newUrl'),
-                      backgroundColor: CattleCareTheme.dairyGreen,
-                    ),
-                  );
-                }
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
   }

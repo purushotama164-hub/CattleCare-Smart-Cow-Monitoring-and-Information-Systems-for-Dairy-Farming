@@ -2,16 +2,56 @@ class AppConstants {
   static const String appTitle = 'CattleCare';
   static const String appSubtitle = 'Smart Cow Monitoring System';
 
-  // Configurable base URL with smart fallback for Android (127.0.0.1 <-> 10.0.2.2)
-  static String _activeBaseUrl = 'http://127.0.0.1:8000/api/v1';
+  static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
+
+  // Configurable base URL with smart failover (LAN Wi-Fi <-> USB 127.0.0.1 <-> Emulator 10.0.2.2)
+  static String _activeBaseUrl =
+      _envBaseUrl.isNotEmpty ? normalizeBaseUrl(_envBaseUrl) : 'http://10.10.64.150:8000/api/v1';
 
   static String get apiBaseUrl => _activeBaseUrl;
 
   static void setBaseUrl(String url) {
-    _activeBaseUrl = url.trim().replaceAll(RegExp(r'/+$'), '');
+    final normalized = normalizeBaseUrl(url);
+    if (normalized.isNotEmpty) {
+      _activeBaseUrl = normalized;
+    }
   }
 
+  /// Normalizes user input such as "10.10.64.150", "10.10.64.150:8000",
+  /// or "http://10.10.64.150:8000/" into "http://10.10.64.150:8000/api/v1".
+  static String normalizeBaseUrl(String raw) {
+    var s = raw.trim();
+    if (s.isEmpty) return '';
+    if (!s.startsWith('http://') && !s.startsWith('https://')) {
+      s = 'http://$s';
+    }
+    s = s.replaceAll(RegExp(r'/+$'), '');
+    final uri = Uri.tryParse(s);
+    if (uri == null || uri.host.isEmpty) return s;
+
+    // Default backend port is 8000 if user entered only an IP/host
+    final effectivePort = uri.hasPort
+        ? uri.port
+        : (uri.scheme == 'http' ? 8000 : null);
+    var path = uri.path.replaceAll(RegExp(r'/+$'), '');
+    if (path.isEmpty) {
+      path = '/api/v1';
+    } else if (!path.endsWith('/api/v1')) {
+      path = '$path/api/v1';
+    }
+
+    return Uri(
+      scheme: uri.scheme,
+      host: uri.host,
+      port: effectivePort,
+      path: path,
+    ).toString();
+  }
+
+  static const String defaultLanBaseUrl = 'http://10.10.64.150:8000/api/v1';
+
   static const List<String> defaultCandidateBaseUrls = [
+    defaultLanBaseUrl,
     'http://127.0.0.1:8000/api/v1',
     'http://10.0.2.2:8000/api/v1',
   ];

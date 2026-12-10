@@ -7,6 +7,14 @@ import 'package:frontend/models/user_model.dart';
 class AuthService {
   final _api = ApiClient();
 
+  Map<String, dynamic> _decodeMap(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {}
+    return {};
+  }
+
   // Register a new staff user (Vet Doctor, Field Worker, Insurance People, Dairy People)
   Future<Map<String, dynamic>> register({
     required String email,
@@ -38,21 +46,21 @@ class AuthService {
         }),
       );
 
-      final data = jsonDecode(response.body);
+      final data = _decodeMap(response.body);
 
-      if (response.statusCode == 201) {
+      if (response.statusCode == 201 && data.isNotEmpty) {
         return {'success': true, 'data': UserModel.fromJson(data)};
       } else {
         return {
           'success': false,
-          'message': data['detail'] ?? 'Registration failed',
+          'message': data['detail'] ?? 'Registration failed (${response.statusCode})',
         };
       }
     } catch (e) {
       return {
         'success': false,
         'message':
-            'Cannot reach server (${AppConstants.apiBaseUrl}). Ensure FastAPI is running on port 8000.',
+            'Cannot reach CattleCare server (${AppConstants.apiBaseUrl}). Ensure FastAPI is running on port 8000 and phone is on the same Wi-Fi.',
       };
     }
   }
@@ -85,20 +93,20 @@ class AuthService {
         }),
       );
 
-      final data = jsonDecode(response.body);
-      if (response.statusCode == 201) {
+      final data = _decodeMap(response.body);
+      if (response.statusCode == 201 && data.isNotEmpty) {
         return {'success': true, 'data': UserModel.fromJson(data)};
       } else {
         return {
           'success': false,
-          'message': data['detail'] ?? 'Failed to register farmer',
+          'message': data['detail'] ?? 'Failed to register farmer (${response.statusCode})',
         };
       }
     } catch (e) {
       return {
         'success': false,
         'message':
-            'Cannot reach server (${AppConstants.apiBaseUrl}). Ensure FastAPI is running.',
+            'Cannot reach CattleCare server (${AppConstants.apiBaseUrl}). Ensure FastAPI is running on port 8000.',
       };
     }
   }
@@ -124,9 +132,9 @@ class AuthService {
         body: jsonEncode(bodyMap),
       );
 
-      final data = jsonDecode(response.body);
+      final data = _decodeMap(response.body);
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 && data['access_token'] != null) {
         final token = data['access_token'] as String;
         final user = UserModel.fromJson(data['user']);
 
@@ -141,14 +149,17 @@ class AuthService {
       } else {
         return {
           'success': false,
-          'message': data['detail'] ?? 'Invalid Unique ID/email or password',
+          'message': data['detail'] ??
+              (data.isEmpty
+                  ? 'Unexpected server response (${response.statusCode}) at ${AppConstants.apiBaseUrl}. Ensure CattleCare API is running on port 8000.'
+                  : 'Invalid Unique ID/email or password'),
         };
       }
     } catch (e) {
       return {
         'success': false,
         'message':
-            'Cannot reach server at ${AppConstants.apiBaseUrl}. Ensure FastAPI backend is running.',
+            'Cannot reach CattleCare server at ${AppConstants.apiBaseUrl}. Tap "Server IP" to set your PC Wi-Fi IP (port 8000).',
       };
     }
   }

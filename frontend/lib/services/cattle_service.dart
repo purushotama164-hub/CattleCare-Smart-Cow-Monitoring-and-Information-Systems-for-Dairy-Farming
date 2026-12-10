@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 import 'package:frontend/core/api_client.dart';
-import 'package:frontend/core/constants.dart';
 import 'package:frontend/models/cattle_model.dart';
 import 'package:frontend/models/records_model.dart';
 import 'package:frontend/services/auth_service.dart';
@@ -186,21 +184,15 @@ class CattleService {
   }) async {
     try {
       final token = await _authService.getToken();
-      final uri = Uri.parse('${AppConstants.apiBaseUrl}/cattle/$cattleId/image');
-      final request = http.MultipartRequest('POST', uri);
-      if (token != null && token.isNotEmpty) {
-        request.headers['Authorization'] = 'Bearer $token';
-      }
-      request.files.add(
-        http.MultipartFile.fromBytes(
-          'file',
-          imageBytes,
-          filename: filename,
-        ),
+      final response = await _api.postMultipart(
+        '/cattle/$cattleId/image',
+        headers: token != null && token.isNotEmpty
+            ? {'Authorization': 'Bearer $token'}
+            : null,
+        fieldName: 'file',
+        fileBytes: imageBytes,
+        filename: filename,
       );
-
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
 
       final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
@@ -223,16 +215,15 @@ class CattleService {
   }) async {
     try {
       final token = await _authService.getToken();
-      final uri = Uri.parse('${AppConstants.apiBaseUrl}/cattle/upload-image');
-      final request = http.MultipartRequest('POST', uri);
-      if (token != null && token.isNotEmpty) {
-        request.headers['Authorization'] = 'Bearer $token';
-      }
-      request.files.add(
-        http.MultipartFile.fromBytes('file', imageBytes, filename: filename),
+      final response = await _api.postMultipart(
+        '/cattle/upload-image',
+        headers: token != null && token.isNotEmpty
+            ? {'Authorization': 'Bearer $token'}
+            : null,
+        fieldName: 'file',
+        fileBytes: imageBytes,
+        filename: filename,
       );
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
       final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
         return {'success': true, 'imageUrl': data['image_url'] as String};
