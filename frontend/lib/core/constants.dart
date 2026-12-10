@@ -6,7 +6,7 @@ class AppConstants {
 
   // Configurable base URL with smart failover (LAN Wi-Fi <-> USB 127.0.0.1 <-> Emulator 10.0.2.2)
   static String _activeBaseUrl =
-      _envBaseUrl.isNotEmpty ? normalizeBaseUrl(_envBaseUrl) : 'http://10.10.64.150:8000/api/v1';
+      _envBaseUrl.isNotEmpty ? normalizeBaseUrl(_envBaseUrl) : 'http://10.150.167.223:8000/api/v1';
 
   static String get apiBaseUrl => _activeBaseUrl;
 
@@ -17,8 +17,8 @@ class AppConstants {
     }
   }
 
-  /// Normalizes user input such as "10.10.64.150", "10.10.64.150:8000",
-  /// or "http://10.10.64.150:8000/" into "http://10.10.64.150:8000/api/v1".
+  /// Normalizes user input such as "10.150.167.223", "10.150.167.223:8000",
+  /// or "http://10.150.167.223:8000/" into "http://10.150.167.223:8000/api/v1".
   static String normalizeBaseUrl(String raw) {
     var s = raw.trim();
     if (s.isEmpty) return '';
@@ -48,12 +48,13 @@ class AppConstants {
     ).toString();
   }
 
-  static const String defaultLanBaseUrl = 'http://10.10.64.150:8000/api/v1';
+  static const String defaultLanBaseUrl = 'http://10.150.167.223:8000/api/v1';
 
   static const List<String> defaultCandidateBaseUrls = [
     defaultLanBaseUrl,
     'http://127.0.0.1:8000/api/v1',
     'http://10.0.2.2:8000/api/v1',
+    'http://10.10.64.150:8000/api/v1',
   ];
 
   static const String customServerUrlKey = 'custom_server_base_url';

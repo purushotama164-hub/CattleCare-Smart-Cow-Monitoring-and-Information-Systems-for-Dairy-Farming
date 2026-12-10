@@ -18,7 +18,14 @@ if ($existing) {
     Start-Sleep -Seconds 1
 }
 
-# 3. Setup ADB reverse if an Android phone/emulator is connected over USB
+# 3. Check Windows Firewall rule for TCP port 8000
+$fwRule = Get-NetFirewallRule -DisplayName "CattleCare Backend Port 8000" -ErrorAction SilentlyContinue
+if (-not $fwRule) {
+    Write-Host "[!] Warning: Windows Firewall rule 'CattleCare Backend Port 8000' not found!" -ForegroundColor Red
+    Write-Host "    Wireless mobile phones may be blocked until you run 'allow_firewall_port_8000.bat' once as Administrator." -ForegroundColor Yellow
+}
+
+# 4. Setup ADB reverse if an Android phone/emulator is connected over USB
 $adb = "$env:LOCALAPPDATA\Android\sdk\platform-tools\adb.exe"
 if (Test-Path $adb) {
     $devices = & $adb devices | Select-String "\tdevice$"
@@ -28,7 +35,7 @@ if (Test-Path $adb) {
     }
 }
 
-# 4. Print reachable LAN URLs for mobile testing
+# 5. Print reachable LAN URLs for mobile testing
 Write-Host "`n[4/4] Reachable CattleCare API URLs (Port 8000):" -ForegroundColor Cyan
 $ips = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
     $_.IPAddress -ne "127.0.0.1" -and $_.InterfaceAlias -notmatch "VirtualBox|vEthernet|Loopback"

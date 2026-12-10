@@ -1,0 +1,3 @@
+@echo off
+echo Requesting Administrator permission to open TCP Port 8000 in Windows Firewall...
+powershell -Command "Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -Command \"New-NetFirewallRule -DisplayName ''CattleCare Backend Port 8000'' -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Any -ErrorAction SilentlyContinue; Write-Host ''Windows Firewall Port 8000 rule added!'' -ForegroundColor Green; Start-Sleep -Seconds 2\"'"

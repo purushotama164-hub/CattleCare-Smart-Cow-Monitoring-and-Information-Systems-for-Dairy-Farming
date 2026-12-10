@@ -138,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 const Text(
                   'CattleCare backend runs on port 8000 (not 5000).\n'
-                  '• Real Mobile (Wi-Fi / Hotspot): Use PC IP (e.g. 10.10.64.150:8000)\n'
+                  '• Real Mobile (Wi-Fi / Hotspot): Use PC IP (e.g. 10.150.167.223:8000)\n'
                   '• USB Phone (adb reverse): Use 127.0.0.1:8000\n'
                   '• Android Emulator: Use 10.0.2.2:8000',
                   style: TextStyle(fontSize: 12, height: 1.35),
@@ -148,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: controller,
                   decoration: const InputDecoration(
                     labelText: 'PC IP or Backend API URL',
-                    hintText: 'http://10.10.64.150:8000/api/v1',
+                    hintText: 'http://10.150.167.223:8000/api/v1',
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -158,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   runSpacing: 4,
                   children: [
                     ActionChip(
-                      label: const Text('PC Wi-Fi (10.10.64.150:8000)',
+                      label: const Text('PC Wi-Fi (10.150.167.223:8000)',
                           style: TextStyle(fontSize: 11)),
                       onPressed: () {
                         controller.text = AppConstants.defaultLanBaseUrl;

@@ -193,14 +193,14 @@ class ApiClient {
     final primary = AppConstants.apiBaseUrl;
     try {
       return await action(primary);
-    } catch (firstErr) {
-      // Transient retry on the active URL before failing over
-      try {
-        await Future<void>.delayed(const Duration(milliseconds: 250));
+    } catch (_) {
+      // Only retry the primary URL if its /health responds quickly; otherwise fail over immediately
+      if (await _isCattleCareHealthy(primary,
+          timeout: const Duration(milliseconds: 1500))) {
         return await action(primary);
-      } catch (_) {}
+      }
 
-      // Discover a healthy candidate across LAN / USB / Emulator
+      // Discover a healthy candidate across Wi-Fi / Hotspot / USB / Emulator
       final discovered = await discoverWorkingServer();
       if (discovered != null) {
         return await action(discovered);
