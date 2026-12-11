@@ -43,7 +43,6 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
   Map<String, dynamic>? _mlPrediction;
   bool _isLoadingMl = true;
 
-  bool get _isFarmer => _userRole == 'farmer';
   bool get _canManageCow =>
       _userRole == 'veterinarian' ||
       _userRole == 'field_worker' ||

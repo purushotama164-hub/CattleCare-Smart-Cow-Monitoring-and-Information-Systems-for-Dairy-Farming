@@ -8,7 +8,6 @@ import 'package:frontend/core/theme.dart';
 import 'package:frontend/models/cattle_model.dart';
 import 'package:frontend/services/cattle_service.dart';
 import 'package:frontend/widgets/language_switch_button.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
@@ -407,32 +406,32 @@ class _HealthCertificateScreenState extends State<HealthCertificateScreen> {
     if (kIsWeb) return null;
     try {
       if (Platform.isAndroid) {
-        final downloadDir = Directory('/storage/emulated/0/Download');
-        if (await downloadDir.exists()) {
-          final file = File('${downloadDir.path}/$filename');
-          await file.writeAsBytes(bytes);
-          return file.path;
+        for (final path in ['/storage/emulated/0/Download', '/sdcard/Download']) {
+          final downloadDir = Directory(path);
+          if (await downloadDir.exists()) {
+            try {
+              final file = File('${downloadDir.path}/$filename');
+              await file.writeAsBytes(bytes);
+              return file.path;
+            } catch (_) {}
+          }
+        }
+      } else if (Platform.isWindows) {
+        final userProfile = Platform.environment['USERPROFILE'];
+        if (userProfile != null && userProfile.isNotEmpty) {
+          final winDownloads = Directory('$userProfile\\Downloads');
+          if (await winDownloads.exists()) {
+            final file = File('${winDownloads.path}\\$filename');
+            await file.writeAsBytes(bytes);
+            return file.path;
+          }
         }
       }
-      final downloadsDir = await getDownloadsDirectory();
-      if (downloadsDir != null) {
-        final file = File('${downloadsDir.path}/$filename');
-        await file.writeAsBytes(bytes);
-        return file.path;
-      }
-      final docsDir = await getApplicationDocumentsDirectory();
-      final file = File('${docsDir.path}/$filename');
-      await file.writeAsBytes(bytes);
-      return file.path;
+      final tempFile = File('${Directory.systemTemp.path}/$filename');
+      await tempFile.writeAsBytes(bytes);
+      return tempFile.path;
     } catch (_) {
-      try {
-        final docsDir = await getApplicationDocumentsDirectory();
-        final file = File('${docsDir.path}/$filename');
-        await file.writeAsBytes(bytes);
-        return file.path;
-      } catch (_) {
-        return null;
-      }
+      return null;
     }
   }
 
