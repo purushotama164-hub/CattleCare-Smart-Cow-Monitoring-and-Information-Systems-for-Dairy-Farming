@@ -43,6 +43,12 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
   Map<String, dynamic>? _mlPrediction;
   bool _isLoadingMl = true;
 
+  bool get _isFarmer => _userRole == 'farmer';
+  bool get _canManageCow =>
+      _userRole == 'veterinarian' ||
+      _userRole == 'field_worker' ||
+      _userRole == 'dairy_person' ||
+      _userRole == 'admin';
   bool get _isDairyPerson =>
       _userRole == 'dairy_person' || _userRole == 'admin';
   bool get _isInsurancePerson =>
@@ -132,7 +138,11 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
             children: [
               const Icon(Icons.edit_note, color: CattleCareTheme.dairyGreen),
               const SizedBox(width: 8),
-              Expanded(child: Text('Update Cow (${cow.tagId})')),
+              Expanded(
+                child: Text(
+                  '${_isDairyPerson ? 'update_cow_valuation'.tr : 'update_cow_profile'.tr} (${cow.tagId})',
+                ),
+              ),
             ],
           ),
           content: SingleChildScrollView(
@@ -145,46 +155,46 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                     TextFormField(
                       controller: valuationCtrl,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Valuable Amount of Cow (₹) — Dairy People',
-                        prefixIcon: Icon(Icons.currency_rupee),
-                        hintText: 'e.g. 75000',
+                      decoration: InputDecoration(
+                        labelText: 'dairy_valuation_rs'.tr,
+                        prefixIcon: const Icon(Icons.currency_rupee),
+                        hintText: '75000',
                       ),
                     ),
                     const SizedBox(height: 12),
                   ],
                   TextFormField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Cow Name',
-                      prefixIcon: Icon(Icons.pets_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'cow_name_label'.tr,
+                      prefixIcon: const Icon(Icons.pets_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: breedCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Breed *',
-                      prefixIcon: Icon(Icons.category_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'breed_req'.tr,
+                      prefixIcon: const Icon(Icons.category_outlined),
                     ),
                     validator: (v) =>
-                        (v == null || v.trim().length < 2) ? 'Enter valid breed' : null,
+                        (v == null || v.trim().length < 2) ? 'required_field'.tr : null,
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     initialValue: selectedStatus,
-                    decoration: const InputDecoration(
-                      labelText: 'Lifecycle Status *',
-                      prefixIcon: Icon(Icons.flag_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'lifecycle_status'.tr,
+                      prefixIcon: const Icon(Icons.flag_outlined),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'active', child: Text('Active')),
+                    items: [
+                      DropdownMenuItem(value: 'active', child: Text('active'.tr)),
                       DropdownMenuItem(
                         value: 'quarantined',
-                        child: Text('Quarantined / Isolation'),
+                        child: Text('quarantined_full'.tr),
                       ),
-                      DropdownMenuItem(value: 'sold', child: Text('Sold')),
-                      DropdownMenuItem(value: 'deceased', child: Text('Deceased')),
+                      DropdownMenuItem(value: 'sold', child: Text('sold'.tr)),
+                      DropdownMenuItem(value: 'deceased', child: Text('deceased'.tr)),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -195,13 +205,13 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     initialValue: selectedGender,
-                    decoration: const InputDecoration(
-                      labelText: 'Gender',
-                      prefixIcon: Icon(Icons.wc_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'gender'.tr,
+                      prefixIcon: const Icon(Icons.wc_outlined),
                     ),
-                    items: const [
-                      DropdownMenuItem(value: 'female', child: Text('Female')),
-                      DropdownMenuItem(value: 'male', child: Text('Male')),
+                    items: [
+                      DropdownMenuItem(value: 'female', child: Text('female'.tr)),
+                      DropdownMenuItem(value: 'male', child: Text('male'.tr)),
                     ],
                     onChanged: (val) {
                       if (val != null) {
@@ -212,26 +222,27 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: dobCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Date of Birth (YYYY-MM-DD)',
-                      prefixIcon: Icon(Icons.calendar_today_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'date_of_birth'.tr,
+                      hintText: 'YYYY-MM-DD',
+                      prefixIcon: const Icon(Icons.calendar_today_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: shedCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Shed / Stall Location',
-                      prefixIcon: Icon(Icons.home_work_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'shed_stall'.tr,
+                      prefixIcon: const Icon(Icons.home_work_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: notesCtrl,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes',
-                      prefixIcon: Icon(Icons.notes_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'notes'.tr,
+                      prefixIcon: const Icon(Icons.notes_outlined),
                     ),
                   ),
                 ],
@@ -241,7 +252,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             ElevatedButton(
               onPressed: isSaving
@@ -275,15 +286,15 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         });
                         _loadAllRecords();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Cow profile & valuation updated!'),
+                          SnackBar(
+                            content: Text('cattle_updated_ok'.tr),
                             backgroundColor: CattleCareTheme.dairyGreen,
                           ),
                         );
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(res['message']?.toString() ?? 'Update failed'),
+                            content: Text(res['message']?.toString() ?? 'network_error'.tr),
                             backgroundColor: Colors.redAccent,
                           ),
                         );
@@ -298,7 +309,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save Changes'),
+                  : Text('save_changes'.tr),
             ),
           ],
         ),
@@ -329,7 +340,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
             children: [
               const Icon(Icons.sell_outlined, color: CattleCareTheme.dairyGreen),
               const SizedBox(width: 8),
-              Expanded(child: Text('Sell Cow (${cow.tagId})')),
+              Expanded(child: Text('${'sell_cow'.tr} (${cow.tagId})')),
             ],
           ),
           content: SingleChildScrollView(
@@ -340,60 +351,60 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                 children: [
                   TextFormField(
                     controller: buyerNameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Buyer Name *',
-                      prefixIcon: Icon(Icons.person_outline),
+                    decoration: InputDecoration(
+                      labelText: 'buyer_name_req'.tr,
+                      prefixIcon: const Icon(Icons.person_outline),
                     ),
                     validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Enter buyer name' : null,
+                        v == null || v.trim().isEmpty ? 'required_field'.tr : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: buyerContactCtrl,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Buyer Phone / Contact',
-                      prefixIcon: Icon(Icons.phone_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'buyer_phone'.tr,
+                      prefixIcon: const Icon(Icons.phone_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: buyerUidCtrl,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Buyer Farmer Unique ID (Optional, e.g. FRM-001)',
-                      prefixIcon: Icon(Icons.badge_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'buyer_uid_opt'.tr,
+                      prefixIcon: const Icon(Icons.badge_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: salePriceCtrl,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Sale Price (₹) *',
-                      prefixIcon: Icon(Icons.currency_rupee),
+                    decoration: InputDecoration(
+                      labelText: 'sale_price_req'.tr,
+                      prefixIcon: const Icon(Icons.currency_rupee),
                     ),
                     validator: (v) {
                       final p = double.tryParse(v ?? '');
-                      if (p == null || p <= 0) return 'Enter valid sale price';
+                      if (p == null || p <= 0) return 'required_field'.tr;
                       return null;
                     },
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: saleDateCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Sale Date (YYYY-MM-DD) *',
-                      prefixIcon: Icon(Icons.calendar_today_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'sale_date_req'.tr,
+                      prefixIcon: const Icon(Icons.calendar_today_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: notesCtrl,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Sale Remarks / Notes',
-                      prefixIcon: Icon(Icons.notes_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'sale_remarks'.tr,
+                      prefixIcon: const Icon(Icons.notes_outlined),
                     ),
                   ),
                 ],
@@ -403,7 +414,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             ElevatedButton.icon(
               onPressed: isSaving
@@ -428,22 +439,22 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         await _loadAllRecords();
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Cow sold & sale record stored in database!'),
+                          SnackBar(
+                            content: Text('cow_sold_ok'.tr),
                             backgroundColor: CattleCareTheme.dairyGreen,
                           ),
                         );
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(res['message']?.toString() ?? 'Sale failed'),
+                            content: Text(res['message']?.toString() ?? 'network_error'.tr),
                             backgroundColor: Colors.redAccent,
                           ),
                         );
                       }
                     },
               icon: const Icon(Icons.sell, size: 18),
-              label: const Text('Confirm Sale & Store Data'),
+              label: Text('confirm_sale_btn'.tr),
             ),
           ],
         ),
@@ -466,7 +477,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
           children: [
             const Icon(Icons.qr_code_2, color: CattleCareTheme.dairyGreen),
             const SizedBox(width: 8),
-            Text('Ear-Tag QR: ${cow.tagId}'),
+            Expanded(child: Text('${'ear_tag_qr_title'.tr}: ${cow.tagId}')),
           ],
         ),
         content: Column(
@@ -488,12 +499,14 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              cow.name != null ? '${cow.name} (${cow.breed})' : cow.breed,
+              cow.name != null
+                  ? '${cow.name} (${AppTranslations.translateBreed(cow.breed)})'
+                  : AppTranslations.translateBreed(cow.breed),
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 4),
             Text(
-              'Ear-Tag ID: ${cow.tagId}',
+              '${'ear_tag'.tr}: ${cow.tagId}',
               style: const TextStyle(
                 color: CattleCareTheme.dairyGreen,
                 fontWeight: FontWeight.w600,
@@ -504,7 +517,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close'),
+            child: Text('close'.tr),
           ),
         ],
       ),
@@ -530,12 +543,13 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.swap_horiz, color: CattleCareTheme.dairyGreen),
-              SizedBox(width: 8),
+              const Icon(Icons.swap_horiz, color: CattleCareTheme.dairyGreen),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text('Replace Ear Tag', style: TextStyle(fontSize: 18)),
+                child: Text('replace_ear_tag'.tr,
+                    style: const TextStyle(fontSize: 18)),
               ),
             ],
           ),
@@ -561,9 +575,10 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
-                                'Current Ear-Tag ID (Active)',
-                                style: TextStyle(fontSize: 11, color: Colors.grey),
+                              Text(
+                                'current_ear_tag_active'.tr,
+                                style: const TextStyle(
+                                    fontSize: 11, color: Colors.grey),
                               ),
                               Text(
                                 cow.tagId,
@@ -582,17 +597,17 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   TextFormField(
                     controller: newTagCtrl,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'New Ear-Tag ID *',
-                      hintText: 'e.g. CC-TAG-882',
-                      prefixIcon: Icon(Icons.qr_code_scanner),
+                    decoration: InputDecoration(
+                      labelText: 'new_ear_tag_label'.tr,
+                      hintText: 'new_ear_tag_hint'.tr,
+                      prefixIcon: const Icon(Icons.qr_code_scanner),
                     ),
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
-                        return 'Please enter new Ear-Tag ID';
+                        return 'enter_new_tag_error'.tr;
                       }
                       if (val.trim().toUpperCase() == cow.tagId.toUpperCase()) {
-                        return 'Must be different from current tag';
+                        return 'tag_must_be_different'.tr;
                       }
                       return null;
                     },
@@ -601,14 +616,17 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: selectedReason,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Reason for Replacement *',
-                      prefixIcon: Icon(Icons.report_problem_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'reason_replacement_label'.tr,
+                      prefixIcon: const Icon(Icons.report_problem_outlined),
                     ),
                     items: reasons
                         .map((r) => DropdownMenuItem(
                               value: r,
-                              child: Text(r, overflow: TextOverflow.ellipsis),
+                              child: Text(
+                                AppTranslations.translateTagReason(r),
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ))
                         .toList(),
                     onChanged: (val) {
@@ -619,10 +637,10 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   TextFormField(
                     controller: notesCtrl,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Notes / Remarks (Optional)',
-                      hintText: 'e.g. Tag snapped during cattle transport',
-                      prefixIcon: Icon(Icons.note_alt_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'remarks_optional'.tr,
+                      hintText: 'remarks_hint'.tr,
+                      prefixIcon: const Icon(Icons.note_alt_outlined),
                     ),
                   ),
                 ],
@@ -632,7 +650,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -659,7 +677,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Ear tag replaced successfully with ${newTagCtrl.text.trim().toUpperCase()}!',
+                              '${'tag_replaced_success'.tr} ${newTagCtrl.text.trim().toUpperCase()}',
                             ),
                             backgroundColor: CattleCareTheme.dairyGreen,
                           ),
@@ -668,7 +686,8 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              res['message']?.toString() ?? 'Failed to replace ear tag',
+                              res['message']?.toString() ??
+                                  'replace_ear_tag'.tr,
                             ),
                             backgroundColor: Colors.redAccent,
                           ),
@@ -684,7 +703,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save & Update Tag'),
+                  : Text('save_update_tag'.tr),
             ),
           ],
         ),
@@ -694,77 +713,84 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final cow = _cow;
+    return ValueListenableBuilder<String>(
+      valueListenable: AppTranslations.currentLocale,
+      builder: (context, _, _) {
+        final cow = _cow;
 
-    return DefaultTabController(
-      length: 5,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(cow.name != null ? '${cow.name} (${cow.tagId})' : cow.tagId),
-          actions: [
-            const LanguageAppBarAction(),
-            if (_canChangeEarTag)
-              IconButton(
-                icon: const Icon(Icons.swap_horiz),
-                tooltip: 'Replace Ear Tag (Damaged / Outdated)',
-                onPressed: () => _showChangeEarTagDialog(cow),
-              ),
-            IconButton(
-              icon: const Icon(Icons.sell_outlined),
-              tooltip: 'Sell Cow & Store Sale Data',
-              onPressed: () => _showSellCattleDialog(cow),
-            ),
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Update Cow & Valuation',
-              onPressed: () => _showEditCattleDialog(cow),
-            ),
-            IconButton(
-              icon: const Icon(Icons.verified_outlined),
-              tooltip: 'Digital Health Certificate',
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => HealthCertificateScreen(cattle: cow),
+        return DefaultTabController(
+          length: 5,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(cow.name != null ? '${cow.name} (${cow.tagId})' : cow.tagId),
+              actions: [
+                const LanguageAppBarAction(),
+                if (_canChangeEarTag)
+                  IconButton(
+                    icon: const Icon(Icons.swap_horiz),
+                    tooltip: 'replace_ear_tag_tooltip'.tr,
+                    onPressed: () => _showChangeEarTagDialog(cow),
                   ),
-                );
-              },
-            ),
-            IconButton(
-              icon: const Icon(Icons.qr_code_2),
-              tooltip: 'Generate Ear-Tag QR Code',
-              onPressed: () => _showQrCodeDialog(cow),
-            ),
-          ],
-          bottom: TabBar(
-            isScrollable: true,
-            indicatorColor: Colors.white,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            tabs: [
-              Tab(icon: const Icon(Icons.info_outline), text: 'tab_overview'.tr),
-              Tab(icon: const Icon(Icons.medical_services_outlined), text: 'tab_health'.tr),
-              Tab(icon: const Icon(Icons.vaccines_outlined), text: 'tab_vaccines'.tr),
-              Tab(icon: const Icon(Icons.favorite_outline), text: 'tab_breeding'.tr),
-              Tab(icon: const Icon(Icons.shield_outlined), text: 'tab_insurance'.tr),
-            ],
-          ),
-        ),
-        body: _isLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: CattleCareTheme.dairyGreen),
-              )
-            : TabBarView(
-                children: [
-                  _buildOverviewTab(cow),
-                  _buildHealthTab(),
-                  _buildVaccinesTab(),
-                  _buildBreedingTab(),
-                  _buildInsuranceTab(cow),
+                if (_canManageCow)
+                  IconButton(
+                    icon: const Icon(Icons.sell_outlined),
+                    tooltip: 'sell_cow_tooltip'.tr,
+                    onPressed: () => _showSellCattleDialog(cow),
+                  ),
+                if (_canManageCow)
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    tooltip: 'update_cow_valuation'.tr,
+                    onPressed: () => _showEditCattleDialog(cow),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.verified_outlined),
+                  tooltip: 'digital_health_cert'.tr,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => HealthCertificateScreen(cattle: cow),
+                      ),
+                    );
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.qr_code_2),
+                  tooltip: 'ear_tag_qr'.tr,
+                  onPressed: () => _showQrCodeDialog(cow),
+                ),
+              ],
+              bottom: TabBar(
+                isScrollable: true,
+                indicatorColor: Colors.white,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white70,
+                tabs: [
+                  Tab(icon: const Icon(Icons.info_outline), text: 'tab_overview'.tr),
+                  Tab(icon: const Icon(Icons.medical_services_outlined), text: 'tab_health'.tr),
+                  Tab(icon: const Icon(Icons.vaccines_outlined), text: 'tab_vaccines'.tr),
+                  Tab(icon: const Icon(Icons.favorite_outline), text: 'tab_breeding'.tr),
+                  Tab(icon: const Icon(Icons.shield_outlined), text: 'tab_insurance'.tr),
                 ],
               ),
-      ),
+            ),
+            body: _isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(color: CattleCareTheme.dairyGreen),
+                  )
+                : TabBarView(
+                    children: [
+                      _buildOverviewTab(cow),
+                      _buildHealthTab(),
+                      _buildVaccinesTab(),
+                      _buildBreedingTab(),
+                      _buildInsuranceTab(cow),
+                    ],
+                  ),
+          ),
+        );
+      },
     );
   }
 
@@ -832,8 +858,8 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
           _loadAllRecords();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Cow photo captured & uploaded successfully!'),
+              SnackBar(
+                content: Text('photo_uploaded_ok'.tr),
                 backgroundColor: CattleCareTheme.dairyGreen,
               ),
             );
@@ -843,7 +869,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content:
-                    Text(res['message']?.toString() ?? 'Photo upload failed'),
+                    Text(res['message']?.toString() ?? 'unable_preview_photo'.tr),
                 backgroundColor: Colors.redAccent,
               ),
             );
@@ -854,7 +880,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Camera/Gallery error: $e'),
+              content: Text('${'unable_preview_photo'.tr}: $e'),
               backgroundColor: Colors.redAccent,
             ),
           );
@@ -871,7 +897,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               const Icon(Icons.add_a_photo, color: CattleCareTheme.dairyGreen),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Cow Identification Photo (${cow.tagId})',
+                child: Text('${'cow_id_photo_title'.tr} (${cow.tagId})',
                     style: const TextStyle(fontSize: 17)),
               ),
             ],
@@ -881,9 +907,9 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Take a photo using the camera, choose from gallery, or paste a reference URL.',
-                  style: TextStyle(fontSize: 12.5),
+                Text(
+                  'cow_photo_dialog_desc'.tr,
+                  style: const TextStyle(fontSize: 12.5),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -904,8 +930,8 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                                 ),
                               )
                             : const Icon(Icons.camera_alt, size: 18),
-                        label: const Text('Open Camera',
-                            style: TextStyle(fontSize: 12.5)),
+                        label: Text('open_camera'.tr,
+                            style: const TextStyle(fontSize: 12.5)),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -916,8 +942,8 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                             : () => captureAndUpload(
                                 ImageSource.gallery, setDialogState, ctx),
                         icon: const Icon(Icons.photo_library_outlined, size: 18),
-                        label: const Text('Gallery',
-                            style: TextStyle(fontSize: 12.5)),
+                        label: Text('gallery'.tr,
+                            style: const TextStyle(fontSize: 12.5)),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: CattleCareTheme.dairyGreen,
                           side: const BorderSide(
@@ -942,7 +968,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         height: 140,
                         color: Colors.grey.shade200,
                         alignment: Alignment.center,
-                        child: const Text('Unable to preview photo'),
+                        child: Text('unable_preview_photo'.tr),
                       ),
                     ),
                   ),
@@ -951,7 +977,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                 TextField(
                   controller: urlController,
                   decoration: InputDecoration(
-                    labelText: 'Photo URL / Image Link',
+                    labelText: 'photo_url_link'.tr,
                     hintText: 'https://...',
                     prefixIcon: const Icon(Icons.link),
                     suffixIcon: urlController.text.isNotEmpty
@@ -971,9 +997,10 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   },
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'Or pick breed reference photo:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                Text(
+                  'pick_breed_photo'.tr,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
                 Wrap(
@@ -982,7 +1009,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   children: sampleBreedPhotos.map((s) {
                     final isSel = selectedUrl == s['url'];
                     return ChoiceChip(
-                      label: Text(s['breed']!),
+                      label: Text(AppTranslations.translateBreed(s['breed']!)),
                       selected: isSel,
                       selectedColor: CattleCareTheme.dairyGreen,
                       labelStyle: TextStyle(
@@ -1004,7 +1031,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             ElevatedButton(
               onPressed: isSaving
@@ -1029,9 +1056,8 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                         _loadAllRecords();
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                  'Cow photo updated for visual identification!'),
+                            SnackBar(
+                              content: Text('cow_photo_updated'.tr),
                               backgroundColor: CattleCareTheme.dairyGreen,
                             ),
                           );
@@ -1041,7 +1067,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(result['message'] ??
-                                  'Failed to update photo'),
+                                  'unable_preview_photo'.tr),
                               backgroundColor: Colors.red.shade700,
                             ),
                           );
@@ -1055,7 +1081,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                       child: CircularProgressIndicator(
                           color: Colors.white, strokeWidth: 2),
                     )
-                  : const Text('Save Photo'),
+                  : Text('save_photo'.tr),
             ),
           ],
         ),
@@ -1095,47 +1121,49 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                                     const MotherCalfLogo(size: 74),
                               ),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor:
-                                      Colors.black.withValues(alpha: 0.7),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
-                                  textStyle: const TextStyle(fontSize: 12),
+                            if (_canManageCow)
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        Colors.black.withValues(alpha: 0.7),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    textStyle: const TextStyle(fontSize: 12),
+                                  ),
+                                  onPressed: () => _showPhotoUploadDialog(cow),
+                                  icon: const Icon(Icons.camera_alt, size: 14),
+                                  label: Text('change_photo'.tr),
                                 ),
-                                onPressed: () => _showPhotoUploadDialog(cow),
-                                icon: const Icon(Icons.camera_alt, size: 14),
-                                label: const Text('Change Photo'),
                               ),
-                            ),
                           ],
                         );
                       }
                       return Column(
                         children: [
                           const MotherCalfLogo(size: 74),
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: CattleCareTheme.dairyGreen,
-                              side: const BorderSide(
-                                  color: CattleCareTheme.dairyGreen),
+                          if (_canManageCow) ...[
+                            const SizedBox(height: 8),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: CattleCareTheme.dairyGreen,
+                                side: const BorderSide(
+                                    color: CattleCareTheme.dairyGreen),
+                              ),
+                              onPressed: () => _showPhotoUploadDialog(cow),
+                              icon: const Icon(Icons.add_a_photo, size: 16),
+                              label: Text('upload_cow_photo'.tr),
                             ),
-                            onPressed: () => _showPhotoUploadDialog(cow),
-                            icon: const Icon(Icons.add_a_photo, size: 16),
-                            label: const Text(
-                                'Upload Cow Photo for Identification'),
-                          ),
+                          ],
                         ],
                       );
                     },
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    cow.name ?? 'Cow ${cow.tagId}',
+                    cow.name ?? '${'cow_prefix'.tr} ${cow.tagId}',
                     style: const TextStyle(
                         fontSize: 22, fontWeight: FontWeight.bold),
                   ),
@@ -1150,7 +1178,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
-                          'EAR-TAG: ${cow.tagId}',
+                          '${'ear_tag'.tr}: ${cow.tagId}',
                           style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
@@ -1176,7 +1204,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                                 Icon(Icons.swap_horiz, size: 14, color: Colors.amber.shade900),
                                 const SizedBox(width: 3),
                                 Text(
-                                  'Change Tag',
+                                  'change_tag'.tr,
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -1207,15 +1235,20 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
-                        children: [
-                          Icon(Icons.psychology, color: CattleCareTheme.dairyGreen),
-                          SizedBox(width: 8),
-                          Text(
-                            'AI Health-Risk Triage',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                        ],
+                      Expanded(
+                        child: Row(
+                          children: [
+                            const Icon(Icons.psychology, color: CattleCareTheme.dairyGreen),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'ai_health_risk_triage'.tr,
+                                style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.bold),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                       if (_mlPrediction != null)
                         _buildRiskBadge(_mlPrediction!['predicted_risk_level'] ?? 'Low Risk'),
@@ -1228,7 +1261,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                     )
                   else if (_mlPrediction != null) ...[
                     Text(
-                      'Model Confidence: ${_mlPrediction!['confidence_percentage']}%',
+                      '${'model_confidence'.tr}: ${_mlPrediction!['confidence_percentage']}%',
                       style: TextStyle(
                         color: Colors.grey.shade700,
                         fontSize: 13,
@@ -1236,9 +1269,9 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Recommendations:',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    Text(
+                      'recommendations'.tr,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
                     ),
                     ...?(_mlPrediction!['veterinary_recommendations'] as List<dynamic>?)
                         ?.map(
@@ -1249,7 +1282,10 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           children: [
                             const Text('• ', style: TextStyle(fontWeight: FontWeight.bold)),
                             Expanded(
-                              child: Text(rec.toString(), style: const TextStyle(fontSize: 12)),
+                              child: Text(
+                                AppTranslations.translateDynamicInfo(rec.toString()),
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             ),
                           ],
                         ),
@@ -1268,25 +1304,25 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 children: [
-                  _buildInfoRow('Breed', cow.breed),
+                  _buildInfoRow('breed'.tr, AppTranslations.translateBreed(cow.breed)),
                   const Divider(),
-                  _buildInfoRow('Gender', cow.gender.toUpperCase()),
+                  _buildInfoRow('gender'.tr, AppTranslations.translateGender(cow.gender)),
                   const Divider(),
-                  _buildInfoRow('Status', cow.status.toUpperCase()),
+                  _buildInfoRow('status'.tr, AppTranslations.translateStatus(cow.status)),
                   const Divider(),
                   _buildInfoRow(
-                    'Valuable Amount (Dairy)',
+                    'valuation_amount'.tr,
                     cow.valuationAmount != null
                         ? '₹${cow.valuationAmount!.toStringAsFixed(2)}'
-                        : 'Not Valued Yet',
+                        : 'not_valued_yet'.tr,
                   ),
                   const Divider(),
-                  _buildInfoRow('Date of Birth', cow.dateOfBirth ?? 'Not recorded'),
+                  _buildInfoRow('date_of_birth'.tr, cow.dateOfBirth ?? 'not_recorded'.tr),
                   const Divider(),
-                  _buildInfoRow('Shed / Stall', cow.locationOrShed ?? 'General Herd'),
+                  _buildInfoRow('shed_stall'.tr, cow.locationOrShed ?? 'general_herd'.tr),
                   if (cow.notes != null) ...[
                     const Divider(),
-                    _buildInfoRow('Notes', cow.notes!),
+                    _buildInfoRow('notes'.tr, cow.notes!),
                   ],
                 ],
               ),
@@ -1303,13 +1339,13 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
-                        Icon(Icons.receipt_long, color: Colors.blueGrey),
-                        SizedBox(width: 8),
+                        const Icon(Icons.receipt_long, color: Colors.blueGrey),
+                        const SizedBox(width: 8),
                         Text(
-                          'Stored Cow Sale Record(s)',
-                          style: TextStyle(
+                          'stored_sale_records'.tr,
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: Colors.blueGrey,
@@ -1322,10 +1358,10 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                       (s) => Padding(
                         padding: const EdgeInsets.only(bottom: 6.0),
                         child: Text(
-                          '• Sold to ${s.buyerName}'
+                          '• ${'sold_to'.tr} ${s.buyerName}'
                           '${s.buyerUniqueId != null ? ' (${s.buyerUniqueId})' : ''}'
-                          ' for ₹${s.salePrice.toStringAsFixed(2)} on ${s.saleDate}'
-                          '${s.buyerContact != null ? ' • Ph: ${s.buyerContact}' : ''}',
+                          ' ${'for_price'.tr} ₹${s.salePrice.toStringAsFixed(2)} ${'on_date'.tr} ${s.saleDate}'
+                          '${s.buyerContact != null ? ' • ${'phone_short'.tr}: ${s.buyerContact}' : ''}',
                           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -1355,9 +1391,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                AppTranslations.currentLocale.value == 'kn'
-                                    ? 'ಕಿವಿ ಟ್ಯಾಗ್ ಬದಲಾವಣೆ ಇತಿಹಾಸ'
-                                    : 'Ear Tag Replacement History',
+                                'tag_replacement_history'.tr,
                                 style: const TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.bold,
@@ -1373,9 +1407,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           onPressed: () => _showChangeEarTagDialog(cow),
                           icon: const Icon(Icons.add, size: 16),
                           label: Text(
-                            AppTranslations.currentLocale.value == 'kn'
-                                ? 'ಬದಲಾಯಿಸಿ'
-                                : 'Replace',
+                            'change_tag'.tr,
                             style: const TextStyle(fontSize: 12),
                           ),
                           style: TextButton.styleFrom(
@@ -1395,7 +1427,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Original Ear Tag (${cow.tagId}). No prior replacements recorded.',
+                              '${'original_ear_tag_notice'.tr} (${cow.tagId})',
                               style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                             ),
                           ),
@@ -1406,7 +1438,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                     ..._tagHistory.map((item) {
                       final dtStr = item.createdAt != null
                           ? '${item.createdAt!.year}-${item.createdAt!.month.toString().padLeft(2, '0')}-${item.createdAt!.day.toString().padLeft(2, '0')}'
-                          : 'Recorded';
+                          : 'recorded'.tr;
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(12),
@@ -1445,18 +1477,21 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                                     ),
                                   ],
                                 ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange.shade100,
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    item.reason,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.orange.shade900,
+                                Flexible(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange.shade100,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      AppTranslations.translateTagReason(item.reason),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.orange.shade900,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -1464,13 +1499,13 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Replaced on $dtStr${item.replacedByName != null ? ' by ${item.replacedByName} (${item.replacedByRole ?? 'Staff'})' : ''}',
+                              '${'replaced_on'.tr} $dtStr${item.replacedByName != null ? ' ${'by_word'.tr} ${item.replacedByName} (${AppTranslations.translateRole(item.replacedByRole ?? '')})' : ''}',
                               style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
                             ),
                             if (item.notes != null && item.notes!.trim().isNotEmpty) ...[
                               const SizedBox(height: 4),
                               Text(
-                                'Remarks: ${item.notes}',
+                                '${'remarks_prefix'.tr}: ${item.notes}',
                                 style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
                               ),
                             ],
@@ -1483,35 +1518,37 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
             ),
           ),
 
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _showEditCattleDialog(cow),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: Text(_isDairyPerson ? 'Edit / Valuation' : 'Edit Profile'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: CattleCareTheme.dairyGreen,
-                    side: const BorderSide(color: CattleCareTheme.dairyGreen),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+          if (_canManageCow) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _showEditCattleDialog(cow),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: Text(_isDairyPerson ? 'edit_valuation'.tr : 'edit_profile'.tr),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: CattleCareTheme.dairyGreen,
+                      side: const BorderSide(color: CattleCareTheme.dairyGreen),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: () => _showSellCattleDialog(cow),
-                  icon: const Icon(Icons.sell_outlined),
-                  label: const Text('Sell Cow'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.teal.shade700,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => _showSellCattleDialog(cow),
+                    icon: const Icon(Icons.sell_outlined),
+                    label: Text('sell_cow'.tr),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.teal.shade700,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
@@ -1525,7 +1562,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                 );
               },
               icon: const Icon(Icons.verified_outlined),
-              label: const Text('View Digital Health Certificate'),
+              label: Text('view_digital_cert'.tr),
             ),
           ),
         ],
@@ -1570,7 +1607,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
         border: Border.all(color: color),
       ),
       child: Text(
-        level.toUpperCase(),
+        AppTranslations.translateRisk(level),
         style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 11),
       ),
     );
@@ -1580,7 +1617,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
   Widget _buildHealthTab() {
     return Scaffold(
       body: _healthRecords.isEmpty
-          ? const Center(child: Text('No clinical health records logged yet.'))
+          ? Center(child: Text('no_health_records'.tr))
           : ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: _healthRecords.length,
@@ -1598,22 +1635,24 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
-                      'Date: ${r.recordDate}\n'
-                      'Symptoms: ${r.symptoms ?? 'N/A'}\n'
-                      'Treatment: ${r.treatment ?? 'N/A'} • Vet: ${r.vetName ?? 'N/A'}',
+                      '${'date_label'.tr}: ${r.recordDate}\n'
+                      '${'symptoms_label'.tr}: ${r.symptoms ?? 'na'.tr}\n'
+                      '${'treatment_label'.tr}: ${r.treatment ?? 'na'.tr} • ${'vet_label'.tr}: ${r.vetName ?? 'na'.tr}',
                     ),
                     isThreeLine: true,
                   ),
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: CattleCareTheme.dairyGreen,
-        foregroundColor: Colors.white,
-        onPressed: _showAddHealthDialog,
-        icon: const Icon(Icons.add),
-        label: const Text('Log Health Issue'),
-      ),
+      floatingActionButton: _canManageCow
+          ? FloatingActionButton.extended(
+              backgroundColor: CattleCareTheme.dairyGreen,
+              foregroundColor: Colors.white,
+              onPressed: _showAddHealthDialog,
+              icon: const Icon(Icons.add),
+              label: Text('log_health_issue'.tr),
+            )
+          : null,
     );
   }
 
@@ -1626,35 +1665,35 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Log Clinical Health Record'),
+        title: Text('log_clinical_health'.tr),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: diagCtrl,
-                decoration: const InputDecoration(labelText: 'Diagnosis * (e.g. Mastitis)'),
+                decoration: InputDecoration(labelText: 'diagnosis_req'.tr),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: sympCtrl,
-                decoration: const InputDecoration(labelText: 'Observed Symptoms'),
+                decoration: InputDecoration(labelText: 'observed_symptoms'.tr),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: treatCtrl,
-                decoration: const InputDecoration(labelText: 'Treatment / Medication'),
+                decoration: InputDecoration(labelText: 'treatment_meds'.tr),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: vetCtrl,
-                decoration: const InputDecoration(labelText: 'Veterinarian Name'),
+                decoration: InputDecoration(labelText: 'vet_name'.tr),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () async {
               if (diagCtrl.text.trim().isEmpty) return;
@@ -1668,7 +1707,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               );
               _loadAllRecords();
             },
-            child: const Text('Save'),
+            child: Text('save'.tr),
           ),
         ],
       ),
@@ -1679,7 +1718,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
   Widget _buildVaccinesTab() {
     return Scaffold(
       body: _vaccinations.isEmpty
-          ? const Center(child: Text('No vaccinations recorded for this cow.'))
+          ? Center(child: Text('no_vaccines_recorded'.tr))
           : ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: _vaccinations.length,
@@ -1697,21 +1736,23 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
-                      'Administered: ${v.administeredDate}\n'
-                      'Next Due: ${v.nextDueDate ?? 'Not scheduled'} • Batch: ${v.batchNumber ?? 'N/A'}',
+                      '${'administered_label'.tr}: ${v.administeredDate}\n'
+                      '${'next_due_label'.tr}: ${v.nextDueDate ?? 'not_scheduled'.tr} • ${'batch_label'.tr}: ${v.batchNumber ?? 'na'.tr}',
                     ),
                     isThreeLine: true,
                   ),
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: CattleCareTheme.dairyGreen,
-        foregroundColor: Colors.white,
-        onPressed: _showAddVaccineDialog,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Vaccine'),
-      ),
+      floatingActionButton: _canManageCow
+          ? FloatingActionButton.extended(
+              backgroundColor: CattleCareTheme.dairyGreen,
+              foregroundColor: Colors.white,
+              onPressed: _showAddVaccineDialog,
+              icon: const Icon(Icons.add),
+              label: Text('add_vaccine'.tr),
+            )
+          : null,
     );
   }
 
@@ -1728,34 +1769,34 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Record Vaccination'),
+        title: Text('record_vaccination'.tr),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Vaccine Name * (e.g. FMD, Brucellosis)',
+                decoration: InputDecoration(
+                  labelText: 'vaccine_name_req'.tr,
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: batchCtrl,
-                decoration: const InputDecoration(labelText: 'Batch Number'),
+                decoration: InputDecoration(labelText: 'batch_number'.tr),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: dueCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Next Booster Due Date (YYYY-MM-DD)',
+                decoration: InputDecoration(
+                  labelText: 'next_booster_due'.tr,
                 ),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () async {
               if (nameCtrl.text.trim().isEmpty) return;
@@ -1769,7 +1810,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               );
               _loadAllRecords();
             },
-            child: const Text('Save'),
+            child: Text('save'.tr),
           ),
         ],
       ),
@@ -1780,7 +1821,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
   Widget _buildBreedingTab() {
     return Scaffold(
       body: _breedingRecords.isEmpty
-          ? const Center(child: Text('No insemination or breeding records yet.'))
+          ? Center(child: Text('no_breeding_records'.tr))
           : ListView.builder(
               padding: const EdgeInsets.all(14),
               itemCount: _breedingRecords.length,
@@ -1815,7 +1856,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                'Insemination Date: ${b.inseminationDate}',
+                                '${'insem_date_label'.tr}: ${b.inseminationDate}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 15,
@@ -1824,9 +1865,9 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                             ),
                             if (b.isPregnant == true)
                               Chip(
-                                label: const Text(
-                                  'PREGNANT',
-                                  style: TextStyle(
+                                label: Text(
+                                  'pregnant_badge'.tr,
+                                  style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -1837,12 +1878,12 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text('Sire / Straw Details: ${b.sireDetails ?? 'Standard AI'}'),
+                        Text('${'sire_straw_details'.tr}: ${b.sireDetails ?? 'standard_ai'.tr}'),
                         if (isDroppedExpectedDate)
                           Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Text(
-                              'Expected Calving Date: Dropped (Cow re-inseminated before calving — historical insemination date preserved)',
+                              'expected_calving_dropped'.tr,
                               style: TextStyle(
                                 fontSize: 12,
                                 fontStyle: FontStyle.italic,
@@ -1852,7 +1893,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                           )
                         else ...[
                           Text(
-                            'Expected Calving (~283d): ${b.expectedCalvingDate ?? 'Pending'}',
+                            '${'expected_calving_283'.tr}: ${b.expectedCalvingDate ?? 'pending_word'.tr}',
                             style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               color: Colors.purple,
@@ -1862,8 +1903,8 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                             Padding(
                               padding: const EdgeInsets.only(top: 4.0),
                               child: Text(
-                                '70–85 Day Pregnancy Check Window: $confirmStart to $confirmEnd '
-                                '(Day $daysSince post-AI)',
+                                '${'preg_check_window'.tr}: $confirmStart ${'to_word'.tr} $confirmEnd '
+                                '(${'day_post_ai'.tr} $daysSince ${'post_ai'.tr})',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: (daysSince >= 70 && daysSince <= 85)
@@ -1875,7 +1916,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                                 ),
                               ),
                             ),
-                          if (b.isPregnant != true && b.calvingDate == null) ...[
+                          if (_canManageCow && b.isPregnant != true && b.calvingDate == null) ...[
                             const SizedBox(height: 8),
                             Row(
                               children: [
@@ -1888,7 +1929,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                                     _loadAllRecords();
                                   },
                                   icon: const Icon(Icons.check_circle_outline, size: 16),
-                                  label: const Text('Confirm Pregnant (70–85d)'),
+                                  label: Text('confirm_pregnant_btn'.tr),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.purple.shade700,
                                     padding: const EdgeInsets.symmetric(
@@ -1907,13 +1948,15 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                 );
               },
             ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: CattleCareTheme.dairyGreen,
-        foregroundColor: Colors.white,
-        onPressed: _showAddBreedingDialog,
-        icon: const Icon(Icons.add),
-        label: const Text('Record Insemination'),
-      ),
+      floatingActionButton: _canManageCow
+          ? FloatingActionButton.extended(
+              backgroundColor: CattleCareTheme.dairyGreen,
+              foregroundColor: Colors.white,
+              onPressed: _showAddBreedingDialog,
+              icon: const Icon(Icons.add),
+              label: Text('record_insemination'.tr),
+            )
+          : null,
     );
   }
 
@@ -1927,39 +1970,39 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Record Insemination (AI)'),
+        title: Text('record_insemination_ai'.tr),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Note: Recording a new insemination before calving will automatically drop any older expected calving date while preserving the older insemination date.',
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+              Text(
+                'ai_re_insem_note'.tr,
+                style: const TextStyle(fontSize: 12, color: Colors.black54),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: dateCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Insemination Date (YYYY-MM-DD) *',
+                decoration: InputDecoration(
+                  labelText: 'insem_date_req'.tr,
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: sireCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Sire / Bull / Semen Straw Code',
+                decoration: InputDecoration(
+                  labelText: 'sire_straw_code'.tr,
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: notesCtrl,
-                decoration: const InputDecoration(labelText: 'Notes'),
+                decoration: InputDecoration(labelText: 'notes'.tr),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () async {
               if (dateCtrl.text.trim().isEmpty) return;
@@ -1972,7 +2015,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               );
               _loadAllRecords();
             },
-            child: const Text('Save'),
+            child: Text('save'.tr),
           ),
         ],
       ),
@@ -1983,11 +2026,11 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
   Widget _buildInsuranceTab(CattleModel cow) {
     return Scaffold(
       body: _insurancePolicies.isEmpty
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(24.0),
+                padding: const EdgeInsets.all(24.0),
                 child: Text(
-                  'No insurance policy recorded for this cow yet.\nInsurance People can add or update the cow\'s insurance amount.',
+                  'no_insurance_policy'.tr,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -2005,22 +2048,22 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
                       child: Icon(Icons.shield, color: Colors.teal),
                     ),
                     title: Text(
-                      'Insured Amount: ₹${pol.sumInsured.toStringAsFixed(2)}',
+                      '${'insured_amount'.tr}: ₹${pol.sumInsured.toStringAsFixed(2)}',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         color: CattleCareTheme.dairyGreen,
                       ),
                     ),
                     subtitle: Text(
-                      'Policy No: ${pol.policyNumber} (${pol.providerName})\n'
-                      'Valid: ${pol.startDate} to ${pol.expiryDate}'
-                      '${pol.premiumAmount != null ? ' • Premium: ₹${pol.premiumAmount!.toStringAsFixed(0)}' : ''}',
+                      '${'policy_no'.tr}: ${pol.policyNumber} (${pol.providerName})\n'
+                      '${'valid_label'.tr}: ${pol.startDate} ${'to_word'.tr} ${pol.expiryDate}'
+                      '${pol.premiumAmount != null ? ' • ${'premium_label'.tr}: ₹${pol.premiumAmount!.toStringAsFixed(0)}' : ''}',
                     ),
                     isThreeLine: true,
                     trailing: _isInsurancePerson
                         ? IconButton(
                             icon: const Icon(Icons.edit_outlined),
-                            tooltip: 'Update Insurance Amount',
+                            tooltip: 'update_insurance_amount'.tr,
                             onPressed: () => _showInsuranceDialog(existing: pol),
                           )
                         : null,
@@ -2034,7 +2077,7 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               foregroundColor: Colors.white,
               onPressed: () => _showInsuranceDialog(),
               icon: const Icon(Icons.shield_outlined),
-              label: const Text('Update Insurance Amount'),
+              label: Text('update_insurance_amount'.tr),
             )
           : null,
     );
@@ -2069,53 +2112,53 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Add / Update Cow Insurance Amount'),
+        title: Text('add_update_insurance'.tr),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: providerCtrl,
-                decoration: const InputDecoration(labelText: 'Insurance Company *'),
+                decoration: InputDecoration(labelText: 'insurance_company_req'.tr),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: policyCtrl,
-                decoration: const InputDecoration(labelText: 'Policy Number *'),
+                decoration: InputDecoration(labelText: 'policy_number_req'.tr),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: sumInsuredCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Insurance Coverage Amount (₹) *',
-                  prefixIcon: Icon(Icons.currency_rupee),
+                decoration: InputDecoration(
+                  labelText: 'coverage_amount_req'.tr,
+                  prefixIcon: const Icon(Icons.currency_rupee),
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: premiumCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Premium Amount (₹)',
-                  prefixIcon: Icon(Icons.currency_rupee),
+                decoration: InputDecoration(
+                  labelText: 'premium_amount_rs'.tr,
+                  prefixIcon: const Icon(Icons.currency_rupee),
                 ),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: startCtrl,
-                decoration: const InputDecoration(labelText: 'Start Date (YYYY-MM-DD)'),
+                decoration: InputDecoration(labelText: 'start_date'.tr),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: expiryCtrl,
-                decoration: const InputDecoration(labelText: 'Expiry Date (YYYY-MM-DD)'),
+                decoration: InputDecoration(labelText: 'expiry_date'.tr),
               ),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('cancel'.tr)),
           ElevatedButton(
             onPressed: () async {
               final sumVal = double.tryParse(sumInsuredCtrl.text.trim());
@@ -2134,21 +2177,21 @@ class _CattleDetailScreenState extends State<CattleDetailScreen> {
               if (res['success'] == true) {
                 _loadAllRecords();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Cow insurance amount updated!'),
+                  SnackBar(
+                    content: Text('insurance_updated_ok'.tr),
                     backgroundColor: CattleCareTheme.dairyGreen,
                   ),
                 );
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(res['message']?.toString() ?? 'Failed'),
+                    content: Text(res['message']?.toString() ?? 'network_error'.tr),
                     backgroundColor: Colors.redAccent,
                   ),
                 );
               }
             },
-            child: const Text('Save Insurance'),
+            child: Text('save_insurance'.tr),
           ),
         ],
       ),

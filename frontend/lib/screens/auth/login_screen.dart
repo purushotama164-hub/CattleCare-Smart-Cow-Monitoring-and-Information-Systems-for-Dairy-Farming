@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Welcome ${user.fullName} (${user.uniqueId ?? user.role.toUpperCase()})',
+              '${'login_success'.tr}: ${user.fullName} (${user.uniqueId ?? AppTranslations.translateRole(user.role)})',
             ),
             backgroundColor: CattleCareTheme.dairyGreen,
           ),
@@ -99,11 +99,11 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Login failed'),
+          content: Text(result['message'] ?? 'login_failed'.tr),
           backgroundColor: Colors.red.shade700,
           duration: const Duration(seconds: 4),
           action: SnackBarAction(
-            label: 'Server IP',
+            label: 'open'.tr,
             textColor: Colors.white,
             onPressed: _showServerSettingsDialog,
           ),
@@ -122,12 +122,13 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.dns, color: CattleCareTheme.dairyGreen),
-              SizedBox(width: 8),
+              const Icon(Icons.dns, color: CattleCareTheme.dairyGreen),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text('Server Host Settings', style: TextStyle(fontSize: 17)),
+                child: Text('server_settings_title'.tr,
+                    style: const TextStyle(fontSize: 17)),
               ),
             ],
           ),
@@ -136,20 +137,17 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'CattleCare backend runs on port 8000 (not 5000).\n'
-                  '• Real Mobile (Wi-Fi / Hotspot): Use PC IP (e.g. 10.150.167.223:8000)\n'
-                  '• USB Phone (adb reverse): Use 127.0.0.1:8000\n'
-                  '• Android Emulator: Use 10.0.2.2:8000',
-                  style: TextStyle(fontSize: 12, height: 1.35),
+                Text(
+                  'server_settings_help'.tr,
+                  style: const TextStyle(fontSize: 12, height: 1.35),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: controller,
-                  decoration: const InputDecoration(
-                    labelText: 'PC IP or Backend API URL',
+                  decoration: InputDecoration(
+                    labelText: 'server_url_label'.tr,
                     hintText: 'http://10.150.167.223:8000/api/v1',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -223,7 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.network_check, size: 18),
-                      label: Text(isTesting ? 'Testing...' : 'Test Connection'),
+                      label: Text(isTesting ? 'testing'.tr : 'test_connection'.tr),
                     ),
                     OutlinedButton.icon(
                       onPressed: isTesting
@@ -231,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           : () async {
                               setDialogState(() {
                                 isTesting = true;
-                                testMessage = 'Scanning local Wi-Fi/Hotspot for port 8000...';
+                                testMessage = 'scanning_wifi'.tr;
                                 testOk = null;
                               });
                               final found = await ApiClient().discoverWorkingServer();
@@ -241,16 +239,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                 if (found != null) {
                                   controller.text = found;
                                   testOk = true;
-                                  testMessage = 'Found CattleCare server at $found!';
+                                  testMessage = found;
                                 } else {
                                   testOk = false;
-                                  testMessage =
-                                      'No CattleCare server found on this Wi-Fi. If using college Wi-Fi, connect PC & phone via Mobile Hotspot or USB cable.';
+                                  testMessage = 'network_error'.tr;
                                 }
                               });
                             },
                       icon: const Icon(Icons.wifi_find, size: 18),
-                      label: const Text('Auto-Find PC'),
+                      label: Text('auto_find_pc'.tr),
                     ),
                   ],
                 ),
@@ -286,7 +283,7 @@ class _LoginScreenState extends State<LoginScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -297,14 +294,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Server URL set to: $normalized'),
+                        content: Text('${'save'.tr}: $normalized'),
                         backgroundColor: CattleCareTheme.dairyGreen,
                       ),
                     );
                   }
                 }
               },
-              child: const Text('Save'),
+              child: Text('save'.tr),
             ),
           ],
         ),
@@ -314,7 +311,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ValueListenableBuilder<String>(
+      valueListenable: AppTranslations.currentLocale,
+      builder: (context, _, _) {
+        return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -335,7 +335,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           size: 22,
                           color: Colors.grey.shade600,
                         ),
-                        tooltip: 'Server Connection Settings',
+                        tooltip: 'server_settings_tooltip'.tr,
                         onPressed: _showServerSettingsDialog,
                       ),
                       const LanguageSwitchPill(),
@@ -462,7 +462,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Staff Registration (Vet / Field / Dairy / Insurance): ',
+                        '${'dont_have_account'.tr} ',
                         style: TextStyle(color: Colors.grey.shade700, fontSize: 12),
                       ),
                       GestureDetector(
@@ -472,9 +472,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             MaterialPageRoute(builder: (_) => const RegisterScreen()),
                           );
                         },
-                        child: const Text(
-                          'Register',
-                          style: TextStyle(
+                        child: Text(
+                          'register_staff_link'.tr,
+                          style: const TextStyle(
                             color: CattleCareTheme.dairyGreen,
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
@@ -485,7 +485,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Note: Farmers are registered exclusively by Dairy People.',
+                    'staff_reg_notice'.tr,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11.5,
@@ -499,6 +499,8 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
+        );
+      },
     );
   }
 }

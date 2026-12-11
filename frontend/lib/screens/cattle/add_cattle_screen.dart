@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:frontend/core/app_translations.dart';
 import 'package:frontend/core/constants.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/services/cattle_service.dart';
+import 'package:frontend/widgets/language_switch_button.dart';
 import 'package:frontend/widgets/mother_calf_logo.dart';
 
 class AddCattleScreen extends StatefulWidget {
@@ -178,8 +180,8 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
 
     if (result['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Cattle registered by Field Veterinary Personnel!'),
+        SnackBar(
+          content: Text('cattle_registered_ok'.tr),
           backgroundColor: CattleCareTheme.dairyGreen,
         ),
       );
@@ -187,7 +189,7 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(result['message'] ?? 'Failed to add cattle'),
+          content: Text(result['message'] ?? 'network_error'.tr),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -196,365 +198,389 @@ class _AddCattleScreenState extends State<AddCattleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Register New Cattle (Field Vet)'),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Center(child: MotherCalfLogo(size: 64)),
-                const SizedBox(height: 12),
+    return ValueListenableBuilder<String>(
+      valueListenable: AppTranslations.currentLocale,
+      builder: (context, _, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('register_new_cattle_title'.tr),
+            actions: const [
+              LanguageAppBarAction(),
+            ],
+          ),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20.0),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Center(child: MotherCalfLogo(size: 64)),
+                    const SizedBox(height: 12),
 
-                // Unique Ear-Tag ID (Required)
-                TextFormField(
-                  controller: _tagController,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Ear-Tag ID *',
-                    hintText: 'e.g., CC-102 or IND-2026-001',
-                    prefixIcon: Icon(Icons.qr_code_2),
-                  ),
-                  validator: (val) => val == null || val.trim().isEmpty
-                      ? 'Ear-Tag ID is required'
-                      : null,
-                ),
-                const SizedBox(height: 14),
-
-                // Assigned Farmer Unique ID
-                TextFormField(
-                  controller: _ownerUidController,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Assigned Farmer Unique ID',
-                    hintText: 'e.g., FRM-001',
-                    prefixIcon: Icon(Icons.badge_outlined),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Cow Nickname (Optional)
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Name / Nickname (Optional)',
-                    hintText: 'e.g., Lakshmi, Ganga',
-                    prefixIcon: Icon(Icons.pets),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Cow Identification Photo Card
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade50.withOpacity(0.4),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.green.shade200),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.add_a_photo,
-                              color: CattleCareTheme.dairyGreen, size: 20),
-                          const SizedBox(width: 8),
-                          const Expanded(
-                            child: Text(
-                              'Cow Identification Photo (Optional)',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 13.5),
-                            ),
-                          ),
-                          if (_imageUrl != null && _imageUrl!.isNotEmpty)
-                            TextButton(
-                              style: TextButton.styleFrom(
-                                padding: EdgeInsets.zero,
-                                minimumSize: const Size(40, 24),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _imageUrl = null;
-                                  _imageController.clear();
-                                });
-                              },
-                              child: const Text('Clear',
-                                  style: TextStyle(
-                                      color: Colors.redAccent, fontSize: 12)),
-                            ),
-                        ],
+                    // Unique Ear-Tag ID (Required)
+                    TextFormField(
+                      controller: _tagController,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        labelText: 'ear_tag_id_req'.tr,
+                        hintText: 'new_ear_tag_hint'.tr,
+                        prefixIcon: const Icon(Icons.qr_code_2),
                       ),
-                      const SizedBox(height: 6),
-                      const Text(
-                        'Capture via camera, pick from gallery, or attach a reference image for visual markings.',
-                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                      validator: (val) => val == null || val.trim().isEmpty
+                          ? 'ear_tag_required_err'.tr
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Assigned Farmer Unique ID
+                    TextFormField(
+                      controller: _ownerUidController,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: InputDecoration(
+                        labelText: 'assigned_farmer_uid'.tr,
+                        hintText: 'FRM-001',
+                        prefixIcon: const Icon(Icons.badge_outlined),
                       ),
-                      const SizedBox(height: 10),
-                      Row(
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Cow Nickname (Optional)
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: InputDecoration(
+                        labelText: 'cow_nickname_opt'.tr,
+                        hintText: 'Lakshmi / Ganga',
+                        prefixIcon: const Icon(Icons.pets),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Cow Identification Photo Card
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.green.shade50.withValues(alpha: 0.4),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.green.shade200),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: _isUploadingImage
-                                  ? null
-                                  : () => _pickAndUploadImage(ImageSource.camera),
-                              icon: _isUploadingImage
-                                  ? const SizedBox(
-                                      width: 14,
-                                      height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(Icons.camera_alt, size: 18),
-                              label: const Text('Open Camera',
-                                  style: TextStyle(fontSize: 12.5)),
-                              style: ElevatedButton.styleFrom(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
+                          Row(
+                            children: [
+                              const Icon(Icons.add_a_photo,
+                                  color: CattleCareTheme.dairyGreen, size: 20),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'cow_id_photo_opt'.tr,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13.5),
+                                ),
+                              ),
+                              if (_imageUrl != null && _imageUrl!.isNotEmpty)
+                                TextButton(
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: const Size(40, 24),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _imageUrl = null;
+                                      _imageController.clear();
+                                    });
+                                  },
+                                  child: Text('clear'.tr,
+                                      style: const TextStyle(
+                                          color: Colors.redAccent,
+                                          fontSize: 12)),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'cow_photo_helper'.tr,
+                            style: const TextStyle(
+                                fontSize: 12, color: Colors.black54),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: _isUploadingImage
+                                      ? null
+                                      : () =>
+                                          _pickAndUploadImage(ImageSource.camera),
+                                  icon: _isUploadingImage
+                                      ? const SizedBox(
+                                          width: 14,
+                                          height: 14,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : const Icon(Icons.camera_alt, size: 18),
+                                  label: Text('open_camera'.tr,
+                                      style: const TextStyle(fontSize: 12.5)),
+                                  style: ElevatedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: _isUploadingImage
+                                      ? null
+                                      : () => _pickAndUploadImage(
+                                          ImageSource.gallery),
+                                  icon: const Icon(Icons.photo_library_outlined,
+                                      size: 18),
+                                  label: Text('gallery'.tr,
+                                      style: const TextStyle(fontSize: 12.5)),
+                                  style: OutlinedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10),
+                                    foregroundColor: CattleCareTheme.dairyGreen,
+                                    side: const BorderSide(
+                                        color: CattleCareTheme.dairyGreen),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          if (_imageUrl != null && _imageUrl!.isNotEmpty) ...[
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                _imageUrl!.startsWith('http')
+                                    ? _imageUrl!
+                                    : '${AppConstants.apiBaseUrl.replaceFirst('/api/v1', '')}$_imageUrl',
+                                height: 130,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(
+                                  height: 100,
+                                  color: Colors.grey.shade200,
+                                  alignment: Alignment.center,
+                                  child: Text('unable_preview_photo'.tr,
+                                      style: const TextStyle(fontSize: 12)),
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: _isUploadingImage
-                                  ? null
-                                  : () =>
-                                      _pickAndUploadImage(ImageSource.gallery),
-                              icon: const Icon(Icons.photo_library_outlined,
-                                  size: 18),
-                              label: const Text('Gallery',
-                                  style: TextStyle(fontSize: 12.5)),
-                              style: OutlinedButton.styleFrom(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 10),
-                                foregroundColor: CattleCareTheme.dairyGreen,
-                                side: const BorderSide(
+                            const SizedBox(height: 10),
+                          ],
+                          TextFormField(
+                            controller: _imageController,
+                            decoration: InputDecoration(
+                              isDense: true,
+                              labelText: 'photo_url_link'.tr,
+                              hintText: 'https://...',
+                              prefixIcon: const Icon(Icons.link, size: 18),
+                              suffixIcon: IconButton(
+                                icon: const Icon(Icons.check,
                                     color: CattleCareTheme.dairyGreen),
+                                onPressed: () {
+                                  if (_imageController.text.trim().isNotEmpty) {
+                                    setState(() {
+                                      _imageUrl = _imageController.text.trim();
+                                    });
+                                  }
+                                },
                               ),
                             ),
+                            onChanged: (val) {
+                              if (val.trim().startsWith('http')) {
+                                setState(() => _imageUrl = val.trim());
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: _sampleBreedPhotos.map((preset) {
+                              final isSelected = _imageUrl == preset['url'];
+                              return ActionChip(
+                                avatar: Icon(
+                                  isSelected
+                                      ? Icons.check_circle
+                                      : Icons.camera_alt_outlined,
+                                  size: 14,
+                                  color: isSelected
+                                      ? Colors.white
+                                      : CattleCareTheme.dairyGreen,
+                                ),
+                                label: Text(
+                                  AppTranslations.translateBreed(
+                                      preset['breed']!),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.black87,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                ),
+                                backgroundColor: isSelected
+                                    ? CattleCareTheme.dairyGreen
+                                    : Colors.white,
+                                onPressed: () {
+                                  setState(() {
+                                    _imageUrl = preset['url'];
+                                    _imageController.text = preset['url']!;
+                                  });
+                                },
+                              );
+                            }).toList(),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      if (_imageUrl != null && _imageUrl!.isNotEmpty) ...[
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.network(
-                            _imageUrl!.startsWith('http')
-                                ? _imageUrl!
-                                : '${AppConstants.apiBaseUrl.replaceFirst('/api/v1', '')}$_imageUrl',
-                            height: 130,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                              height: 100,
-                              color: Colors.grey.shade200,
-                              alignment: Alignment.center,
-                              child: const Text('Unable to load photo preview',
-                                  style: TextStyle(fontSize: 12)),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Breed Selector
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedBreed,
+                      decoration: InputDecoration(
+                        labelText: 'breed_req'.tr,
+                        prefixIcon: const Icon(Icons.category),
+                      ),
+                      items: _commonBreeds
+                          .map((b) => DropdownMenuItem(
+                                value: b,
+                                child: Text(AppTranslations.translateBreed(b)),
+                              ))
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _selectedBreed = val);
+                      },
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Gender & Status in a Row
+                    Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _selectedGender,
+                            decoration: InputDecoration(
+                              labelText: 'gender'.tr,
+                              prefixIcon: const Icon(Icons.male),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                      TextFormField(
-                        controller: _imageController,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          labelText: 'Photo URL / Image Link',
-                          hintText: 'https://... or choose breed preset below',
-                          prefixIcon: const Icon(Icons.link, size: 18),
-                          suffixIcon: IconButton(
-                            icon: const Icon(Icons.check,
-                                color: CattleCareTheme.dairyGreen),
-                            onPressed: () {
-                              if (_imageController.text.trim().isNotEmpty) {
-                                setState(() {
-                                  _imageUrl = _imageController.text.trim();
-                                });
+                            items: [
+                              DropdownMenuItem(
+                                value: 'female',
+                                child: Text('female_cow'.tr),
+                              ),
+                              DropdownMenuItem(
+                                value: 'male',
+                                child: Text('male_bull'.tr),
+                              ),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() => _selectedGender = val);
                               }
                             },
                           ),
                         ),
-                        onChanged: (val) {
-                          if (val.trim().startsWith('http')) {
-                            setState(() => _imageUrl = val.trim());
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        children: _sampleBreedPhotos.map((preset) {
-                          final isSelected = _imageUrl == preset['url'];
-                          return ActionChip(
-                            avatar: Icon(
-                              isSelected
-                                  ? Icons.check_circle
-                                  : Icons.camera_alt_outlined,
-                              size: 14,
-                              color: isSelected
-                                  ? Colors.white
-                                  : CattleCareTheme.dairyGreen,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: DropdownButtonFormField<String>(
+                            initialValue: _selectedStatus,
+                            decoration: InputDecoration(
+                              labelText: 'status'.tr,
+                              prefixIcon: const Icon(Icons.info_outline),
                             ),
-                            label: Text(
-                              preset['breed']!,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color:
-                                    isSelected ? Colors.white : Colors.black87,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
+                            items: [
+                              DropdownMenuItem(
+                                  value: 'active', child: Text('active'.tr)),
+                              DropdownMenuItem(
+                                value: 'quarantined',
+                                child: Text('quarantined'.tr),
                               ),
-                            ),
-                            backgroundColor: isSelected
-                                ? CattleCareTheme.dairyGreen
-                                : Colors.white,
-                            onPressed: () {
-                              setState(() {
-                                _imageUrl = preset['url'];
-                                _imageController.text = preset['url']!;
-                              });
+                              DropdownMenuItem(
+                                  value: 'sold', child: Text('sold'.tr)),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() => _selectedStatus = val);
+                              }
                             },
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Breed Selector
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedBreed,
-                  decoration: const InputDecoration(
-                    labelText: 'Breed *',
-                    prefixIcon: Icon(Icons.category),
-                  ),
-                  items: _commonBreeds
-                      .map((b) => DropdownMenuItem(value: b, child: Text(b)))
-                      .toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedBreed = val);
-                  },
-                ),
-                const SizedBox(height: 14),
-
-                // Gender & Status in a Row
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _selectedGender,
-                        decoration: const InputDecoration(
-                          labelText: 'Gender',
-                          prefixIcon: Icon(Icons.male),
+                          ),
                         ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'female',
-                            child: Text('Female (Cow)'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'male',
-                            child: Text('Male (Bull)'),
-                          ),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) setState(() => _selectedGender = val);
-                        },
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Date of Birth (DatePicker)
+                    TextFormField(
+                      controller: _dobController,
+                      readOnly: true,
+                      onTap: _pickDate,
+                      decoration: InputDecoration(
+                        labelText: 'date_of_birth_opt'.tr,
+                        hintText: 'YYYY-MM-DD',
+                        prefixIcon: const Icon(Icons.calendar_today),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _selectedStatus,
-                        decoration: const InputDecoration(
-                          labelText: 'Status',
-                          prefixIcon: Icon(Icons.info_outline),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'active', child: Text('Active')),
-                          DropdownMenuItem(
-                            value: 'quarantined',
-                            child: Text('Quarantine'),
-                          ),
-                          DropdownMenuItem(value: 'sold', child: Text('Sold')),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) setState(() => _selectedStatus = val);
-                        },
+                    const SizedBox(height: 14),
+
+                    // Location / Shed
+                    TextFormField(
+                      controller: _shedController,
+                      decoration: InputDecoration(
+                        labelText: 'shed_stall_opt'.tr,
+                        hintText: 'Shed 1 - Stall 6',
+                        prefixIcon: const Icon(Icons.home_work_outlined),
                       ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Notes
+                    TextFormField(
+                      controller: _notesController,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        labelText: 'health_notes_opt'.tr,
+                        prefixIcon: const Icon(Icons.notes),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    ElevatedButton(
+                      onPressed: _isLoading ? null : _handleSubmit,
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 22,
+                              width: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text('save_cattle_record'.tr),
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-
-                // Date of Birth (DatePicker)
-                TextFormField(
-                  controller: _dobController,
-                  readOnly: true,
-                  onTap: _pickDate,
-                  decoration: const InputDecoration(
-                    labelText: 'Date of Birth (Optional)',
-                    hintText: 'YYYY-MM-DD',
-                    prefixIcon: Icon(Icons.calendar_today),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Location / Shed
-                TextFormField(
-                  controller: _shedController,
-                  decoration: const InputDecoration(
-                    labelText: 'Shed / Location (Optional)',
-                    hintText: 'e.g., Shed 1 - Stall 6',
-                    prefixIcon: Icon(Icons.home_work_outlined),
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Notes
-                TextFormField(
-                  controller: _notesController,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Health / General Notes (Optional)',
-                    prefixIcon: Icon(Icons.notes),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _handleSubmit,
-                  child: _isLoading
-                      ? const SizedBox(
-                          height: 22,
-                          width: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
-                        )
-                      : const Text('Save Cattle Record'),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

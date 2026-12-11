@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/core/app_translations.dart';
 import 'package:frontend/core/theme.dart';
 import 'package:frontend/services/auth_service.dart';
+import 'package:frontend/widgets/language_switch_button.dart';
 
 class RegisteredUsersScreen extends StatefulWidget {
   const RegisteredUsersScreen({super.key});
@@ -47,7 +49,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(res['message'] ?? 'Failed to load directory'),
+          content: Text(res['message'] ?? 'directory_load_failed'.tr),
           backgroundColor: Colors.red.shade700,
         ),
       );
@@ -94,22 +96,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
   }
 
   String _formatRoleLabel(String role) {
-    switch (role.toLowerCase()) {
-      case 'farmer':
-        return 'Dairy Farmer';
-      case 'field_worker':
-        return 'Field Vet Worker';
-      case 'veterinarian':
-        return 'Veterinary Doctor';
-      case 'insurance_agent':
-        return 'Insurance Officer';
-      case 'dairy_person':
-        return 'Dairy People';
-      case 'admin':
-        return 'System Admin';
-      default:
-        return role;
-    }
+    return AppTranslations.translateRole(role);
   }
 
   // Edit Farmer Details Dialog (Dairy People Exclusive)
@@ -135,7 +122,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Edit Farmer: ${farmer['unique_id'] ?? ''}',
+                  '${'edit_farmer_title'.tr}: ${farmer['unique_id'] ?? ''}',
                   style: const TextStyle(fontSize: 18),
                 ),
               ),
@@ -155,7 +142,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      'Unique ID: ${farmer['unique_id'] ?? 'N/A'} (Permanent)',
+                      '${'permanent_uid_label'.tr}: ${farmer['unique_id'] ?? 'na'.tr} (${'permanent_word'.tr})',
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12.5,
@@ -166,58 +153,58 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Farmer Full Name *',
-                      prefixIcon: Icon(Icons.person_outline),
+                    decoration: InputDecoration(
+                      labelText: 'farmer_full_name_req'.tr,
+                      prefixIcon: const Icon(Icons.person_outline),
                     ),
                     validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
+                        v == null || v.trim().isEmpty ? 'required_field'.tr : null,
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: phoneCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
-                      prefixIcon: Icon(Icons.phone_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'phone_number'.tr,
+                      prefixIcon: const Icon(Icons.phone_outlined),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: emailCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Email Address *',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'email_address_req'.tr,
+                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                     validator: (v) =>
-                        v == null || !v.contains('@') ? 'Valid email required' : null,
+                        v == null || !v.contains('@') ? 'valid_email'.tr : null,
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: farmNameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Dairy Farm Name',
-                      prefixIcon: Icon(Icons.agriculture_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'dairy_farm_name'.tr,
+                      prefixIcon: const Icon(Icons.agriculture_outlined),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: farmLocCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Farm Location / Sector',
-                      prefixIcon: Icon(Icons.location_on_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'farm_location_sector'.tr,
+                      prefixIcon: const Icon(Icons.location_on_outlined),
                     ),
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
                     controller: passCtrl,
                     obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Reset Password (Leave blank to keep current)',
-                      prefixIcon: Icon(Icons.lock_reset),
+                    decoration: InputDecoration(
+                      labelText: 'reset_password_opt'.tr,
+                      prefixIcon: const Icon(Icons.lock_reset),
                     ),
                     validator: (v) {
                       if (v != null && v.isNotEmpty && v.length < 6) {
-                        return 'Minimum 6 characters';
+                        return 'password_min6_err'.tr;
                       }
                       return null;
                     },
@@ -225,9 +212,9 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      const Text(
-                        'Account Status:',
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                      Text(
+                        '${'account_status'.tr}:',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       const Spacer(),
                       Switch(
@@ -239,7 +226,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
                         },
                       ),
                       Text(
-                        isActive ? 'Active' : 'Inactive',
+                        isActive ? 'active'.tr : 'inactive'.tr,
                         style: TextStyle(
                           color: isActive ? Colors.green.shade700 : Colors.red,
                           fontWeight: FontWeight.bold,
@@ -254,7 +241,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             ElevatedButton(
               onPressed: isSaving
@@ -281,10 +268,9 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
                       if (!mounted) return;
                       if (res['success'] == true) {
                         ScaffoldMessenger.of(context).showSnackBar(
-
                           SnackBar(
                             content: Text(
-                              'Farmer ${farmer['unique_id']} details updated successfully!',
+                              '${farmer['unique_id']} - ${'farmer_updated_ok'.tr}',
                             ),
                             backgroundColor: CattleCareTheme.dairyGreen,
                           ),
@@ -293,7 +279,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text(res['message'] ?? 'Update failed'),
+                            content: Text(res['message'] ?? 'directory_load_failed'.tr),
                             backgroundColor: Colors.red.shade700,
                           ),
                         );
@@ -308,7 +294,7 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Save Changes'),
+                  : Text('save_changes'.tr),
             ),
           ],
         ),
@@ -357,392 +343,396 @@ class _RegisteredUsersScreenState extends State<RegisteredUsersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Registered Users & Farmers'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh',
-            onPressed: _fetchUsers,
+    return ValueListenableBuilder<String>(
+      valueListenable: AppTranslations.currentLocale,
+      builder: (context, _, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('registered_users_title'.tr),
+            actions: [
+              const LanguageAppBarAction(),
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                tooltip: 'refresh'.tr,
+                onPressed: _fetchUsers,
+              ),
+            ],
           ),
-        ],
-      ),
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: CattleCareTheme.dairyGreen),
-            )
-          : RefreshIndicator(
-              onRefresh: _fetchUsers,
-              child: Column(
-                children: [
-                  // Analytics Overview Bar
-                  Container(
-                    color: Colors.grey.shade50,
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _buildSummaryCard(
-                            'Total Users',
-                            _stats['total_users'] ?? 0,
-                            Icons.groups,
-                            CattleCareTheme.dairyGreen,
+          body: _isLoading
+              ? const Center(
+                  child: CircularProgressIndicator(color: CattleCareTheme.dairyGreen),
+                )
+              : RefreshIndicator(
+                  onRefresh: _fetchUsers,
+                  child: Column(
+                    children: [
+                      // Analytics Overview Bar
+                      Container(
+                        color: Colors.grey.shade50,
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _buildSummaryCard(
+                                'total_users'.tr,
+                                _stats['total_users'] ?? 0,
+                                Icons.groups,
+                                CattleCareTheme.dairyGreen,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildSummaryCard(
+                                'farmers_word'.tr,
+                                _stats['farmers_count'] ?? 0,
+                                Icons.agriculture,
+                                Colors.green.shade700,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildSummaryCard(
+                                'role_field_worker'.tr,
+                                _stats['field_workers_count'] ?? 0,
+                                Icons.engineering,
+                                Colors.teal.shade700,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildSummaryCard(
+                                'role_veterinarian'.tr,
+                                _stats['veterinarians_count'] ?? 0,
+                                Icons.medical_services,
+                                Colors.blue.shade700,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildSummaryCard(
+                                'role_insurance_agent'.tr,
+                                _stats['insurance_agents_count'] ?? 0,
+                                Icons.security,
+                                Colors.deepPurple.shade700,
+                              ),
+                              const SizedBox(width: 8),
+                              _buildSummaryCard(
+                                'role_dairy_person'.tr,
+                                _stats['dairy_people_count'] ?? 0,
+                                Icons.local_shipping,
+                                CattleCareTheme.dairyGreen,
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          _buildSummaryCard(
-                            'Farmers',
-                            _stats['farmers_count'] ?? 0,
-                            Icons.agriculture,
-                            Colors.green.shade700,
-                          ),
-                          const SizedBox(width: 8),
-                          _buildSummaryCard(
-                            'Field Vets',
-                            _stats['field_workers_count'] ?? 0,
-                            Icons.engineering,
-                            Colors.teal.shade700,
-                          ),
-                          const SizedBox(width: 8),
-                          _buildSummaryCard(
-                            'Vet Doctors',
-                            _stats['veterinarians_count'] ?? 0,
-                            Icons.medical_services,
-                            Colors.blue.shade700,
-                          ),
-                          const SizedBox(width: 8),
-                          _buildSummaryCard(
-                            'Insurance',
-                            _stats['insurance_agents_count'] ?? 0,
-                            Icons.security,
-                            Colors.deepPurple.shade700,
-                          ),
-                          const SizedBox(width: 8),
-                          _buildSummaryCard(
-                            'Dairy Staff',
-                            _stats['dairy_people_count'] ?? 0,
-                            Icons.local_shipping,
-                            CattleCareTheme.dairyGreen,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Search and Role Filter
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                    child: TextField(
-                      controller: _searchController,
-                      decoration: InputDecoration(
-                        hintText: 'Search by Name, Unique ID, Email, Farm...',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _searchQuery.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  setState(() => _searchQuery = '');
-                                },
-                              )
-                            : null,
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 0,
-                          horizontal: 12,
                         ),
                       ),
-                      onChanged: (val) => setState(() => _searchQuery = val),
-                    ),
-                  ),
 
-                  // Role Filter Chips
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Row(
-                      children: [
-                        ChoiceChip(
-                          label: Text('All (${_users.length})'),
-                          selected: _selectedRoleFilter == 'all',
-                          onSelected: (_) =>
-                              setState(() => _selectedRoleFilter = 'all'),
-                        ),
-                        const SizedBox(width: 6),
-                        ChoiceChip(
-                          label: Text('Farmers (${_stats['farmers_count'] ?? 0})'),
-                          selected: _selectedRoleFilter == 'farmer',
-                          onSelected: (_) =>
-                              setState(() => _selectedRoleFilter = 'farmer'),
-                        ),
-                        const SizedBox(width: 6),
-                        ChoiceChip(
-                          label: Text('Field Vets (${_stats['field_workers_count'] ?? 0})'),
-                          selected: _selectedRoleFilter == 'field_worker',
-                          onSelected: (_) =>
-                              setState(() => _selectedRoleFilter = 'field_worker'),
-                        ),
-                        const SizedBox(width: 6),
-                        ChoiceChip(
-                          label: Text('Vet Doctors (${_stats['veterinarians_count'] ?? 0})'),
-                          selected: _selectedRoleFilter == 'veterinarian',
-                          onSelected: (_) =>
-                              setState(() => _selectedRoleFilter = 'veterinarian'),
-                        ),
-                        const SizedBox(width: 6),
-                        ChoiceChip(
-                          label: Text('Insurance (${_stats['insurance_agents_count'] ?? 0})'),
-                          selected: _selectedRoleFilter == 'insurance_agent',
-                          onSelected: (_) =>
-                              setState(() => _selectedRoleFilter = 'insurance_agent'),
-                        ),
-                        const SizedBox(width: 6),
-                        ChoiceChip(
-                          label: Text('Dairy Staff (${_stats['dairy_people_count'] ?? 0})'),
-                          selected: _selectedRoleFilter == 'dairy_person',
-                          onSelected: (_) =>
-                              setState(() => _selectedRoleFilter = 'dairy_person'),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Users Directory List
-                  Expanded(
-                    child: _filteredUsers.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.person_search, size: 54, color: Colors.grey.shade400),
-                                const SizedBox(height: 10),
-                                Text(
-                                  'No registered users matching filter',
-                                  style: TextStyle(color: Colors.grey.shade600),
-                                ),
-                              ],
+                      // Search and Role Filter
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                        child: TextField(
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            hintText: 'search_users_hint'.tr,
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: _searchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear),
+                                    onPressed: () {
+                                      _searchController.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                  )
+                                : null,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0,
+                              horizontal: 12,
                             ),
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.all(16),
-                            itemCount: _filteredUsers.length,
-                            separatorBuilder: (context, index) => const SizedBox(height: 10),
-                            itemBuilder: (context, index) {
+                          ),
+                          onChanged: (val) => setState(() => _searchQuery = val),
+                        ),
+                      ),
 
-                              final u = _filteredUsers[index] as Map<String, dynamic>;
-                              final role = (u['role'] ?? '').toString();
-                              final isFarmer = role == 'farmer';
-                              final roleColor = _getRoleColor(role);
-                              final isActive = u['is_active'] ?? true;
+                      // Role Filter Chips
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                        child: Row(
+                          children: [
+                            ChoiceChip(
+                              label: Text('${'all'.tr} (${_users.length})'),
+                              selected: _selectedRoleFilter == 'all',
+                              onSelected: (_) =>
+                                  setState(() => _selectedRoleFilter = 'all'),
+                            ),
+                            const SizedBox(width: 6),
+                            ChoiceChip(
+                              label: Text('${'farmers_word'.tr} (${_stats['farmers_count'] ?? 0})'),
+                              selected: _selectedRoleFilter == 'farmer',
+                              onSelected: (_) =>
+                                  setState(() => _selectedRoleFilter = 'farmer'),
+                            ),
+                            const SizedBox(width: 6),
+                            ChoiceChip(
+                              label: Text('${'role_field_worker'.tr} (${_stats['field_workers_count'] ?? 0})'),
+                              selected: _selectedRoleFilter == 'field_worker',
+                              onSelected: (_) =>
+                                  setState(() => _selectedRoleFilter = 'field_worker'),
+                            ),
+                            const SizedBox(width: 6),
+                            ChoiceChip(
+                              label: Text('${'role_veterinarian'.tr} (${_stats['veterinarians_count'] ?? 0})'),
+                              selected: _selectedRoleFilter == 'veterinarian',
+                              onSelected: (_) =>
+                                  setState(() => _selectedRoleFilter = 'veterinarian'),
+                            ),
+                            const SizedBox(width: 6),
+                            ChoiceChip(
+                              label: Text('${'role_insurance_agent'.tr} (${_stats['insurance_agents_count'] ?? 0})'),
+                              selected: _selectedRoleFilter == 'insurance_agent',
+                              onSelected: (_) =>
+                                  setState(() => _selectedRoleFilter = 'insurance_agent'),
+                            ),
+                            const SizedBox(width: 6),
+                            ChoiceChip(
+                              label: Text('${'role_dairy_person'.tr} (${_stats['dairy_people_count'] ?? 0})'),
+                              selected: _selectedRoleFilter == 'dairy_person',
+                              onSelected: (_) =>
+                                  setState(() => _selectedRoleFilter = 'dairy_person'),
+                            ),
+                          ],
+                        ),
+                      ),
 
-                              return Card(
-                                elevation: 1.5,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  side: BorderSide(
-                                    color: roleColor.withValues(alpha: 0.25),
-                                  ),
+                      // Users Directory List
+                      Expanded(
+                        child: _filteredUsers.isEmpty
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.person_search, size: 54, color: Colors.grey.shade400),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      'no_users_found'.tr,
+                                      style: TextStyle(color: Colors.grey.shade600),
+                                    ),
+                                  ],
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(14),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Top Header Row
-                                      Row(
-                                        children: [
-                                          CircleAvatar(
-                                            backgroundColor: roleColor,
-                                            radius: 20,
-                                            child: Text(
-                                              (u['full_name'] ?? 'U').toString().substring(0, 1).toUpperCase(),
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 16,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Expanded(
-                                                      child: Text(
-                                                        u['full_name'] ?? 'Unknown',
-                                                        style: const TextStyle(
-                                                          fontSize: 16,
-                                                          fontWeight: FontWeight.bold,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Container(
-                                                      padding: const EdgeInsets.symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 3,
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        color: roleColor.withValues(alpha: 0.12),
-                                                        borderRadius: BorderRadius.circular(6),
-                                                      ),
-                                                      child: Text(
-                                                        u['unique_id'] ?? 'ID-N/A',
-                                                        style: TextStyle(
-                                                          color: roleColor,
-                                                          fontWeight: FontWeight.bold,
-                                                          fontSize: 12,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 2),
-                                                Row(
-                                                  children: [
-                                                    Text(
-                                                      _formatRoleLabel(role),
-                                                      style: TextStyle(
-                                                        color: roleColor,
-                                                        fontWeight: FontWeight.w600,
-                                                        fontSize: 12,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Icon(
-                                                      isActive ? Icons.check_circle : Icons.cancel,
-                                                      size: 13,
-                                                      color: isActive ? Colors.green : Colors.red,
-                                                    ),
-                                                    const SizedBox(width: 3),
-                                                    Text(
-                                                      isActive ? 'Active' : 'Inactive',
-                                                      style: TextStyle(
-                                                        fontSize: 11,
-                                                        color: isActive ? Colors.green.shade800 : Colors.red,
-                                                        fontWeight: FontWeight.w500,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const Divider(height: 18),
+                              )
+                            : ListView.separated(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: _filteredUsers.length,
+                                separatorBuilder: (context, index) => const SizedBox(height: 10),
+                                itemBuilder: (context, index) {
+                                  final u = _filteredUsers[index] as Map<String, dynamic>;
+                                  final role = (u['role'] ?? '').toString();
+                                  final isFarmer = role == 'farmer';
+                                  final roleColor = _getRoleColor(role);
+                                  final isActive = u['is_active'] ?? true;
 
-                                      // Contact and Profile Info
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.email_outlined, size: 15, color: Colors.grey),
-                                          const SizedBox(width: 6),
-                                          Expanded(
-                                            child: Text(
-                                              u['email'] ?? 'No email',
-                                              style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
-                                            ),
-                                          ),
-                                        ],
+                                  return Card(
+                                    elevation: 1.5,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      side: BorderSide(
+                                        color: roleColor.withValues(alpha: 0.25),
                                       ),
-                                      if (u['phone_number'] != null && u['phone_number'].toString().isNotEmpty) ...[
-                                        const SizedBox(height: 4),
-                                        Row(
-                                          children: [
-                                            const Icon(Icons.phone_outlined, size: 15, color: Colors.grey),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              u['phone_number'],
-                                              style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-
-                                      // Farmer Specific Details
-                                      if (isFarmer) ...[
-                                        const SizedBox(height: 8),
-                                        Container(
-                                          padding: const EdgeInsets.all(10),
-                                          decoration: BoxDecoration(
-                                            color: Colors.green.shade50,
-                                            borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(color: Colors.green.shade200),
-                                          ),
-                                          child: Row(
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(14),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          // Top Header Row
+                                          Row(
                                             children: [
+                                              CircleAvatar(
+                                                backgroundColor: roleColor,
+                                                radius: 20,
+                                                child: Text(
+                                                  (u['full_name'] ?? 'U').toString().substring(0, 1).toUpperCase(),
+                                                  style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 16,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 12),
                                               Expanded(
                                                 child: Column(
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
-                                                    Text(
-                                                      'Farm: ${u['farm_name'] ?? 'Dairy Farm'}',
-                                                      style: TextStyle(
-                                                        fontWeight: FontWeight.bold,
-                                                        fontSize: 12.5,
-                                                        color: Colors.green.shade900,
-                                                      ),
-                                                    ),
-                                                    if (u['farm_location'] != null)
-                                                      Text(
-                                                        'Location: ${u['farm_location']}',
-                                                        style: TextStyle(
-                                                          fontSize: 11.5,
-                                                          color: Colors.green.shade800,
+                                                    Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: Text(
+                                                            u['full_name'] ?? 'na'.tr,
+                                                            style: const TextStyle(
+                                                              fontSize: 16,
+                                                              fontWeight: FontWeight.bold,
+                                                            ),
+                                                          ),
                                                         ),
-                                                      ),
+                                                        Container(
+                                                          padding: const EdgeInsets.symmetric(
+                                                            horizontal: 8,
+                                                            vertical: 3,
+                                                          ),
+                                                          decoration: BoxDecoration(
+                                                            color: roleColor.withValues(alpha: 0.12),
+                                                            borderRadius: BorderRadius.circular(6),
+                                                          ),
+                                                          child: Text(
+                                                            u['unique_id'] ?? 'na'.tr,
+                                                            style: TextStyle(
+                                                              color: roleColor,
+                                                              fontWeight: FontWeight.bold,
+                                                              fontSize: 12,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    const SizedBox(height: 2),
+                                                    Row(
+                                                      children: [
+                                                        Text(
+                                                          _formatRoleLabel(role),
+                                                          style: TextStyle(
+                                                            color: roleColor,
+                                                            fontWeight: FontWeight.w600,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 8),
+                                                        Icon(
+                                                          isActive ? Icons.check_circle : Icons.cancel,
+                                                          size: 13,
+                                                          color: isActive ? Colors.green : Colors.red,
+                                                        ),
+                                                        const SizedBox(width: 3),
+                                                        Text(
+                                                          isActive ? 'active'.tr : 'inactive'.tr,
+                                                          style: TextStyle(
+                                                            fontSize: 11,
+                                                            color: isActive ? Colors.green.shade800 : Colors.red,
+                                                            fontWeight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ],
-                                                ),
-                                              ),
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(6),
-                                                ),
-                                                child: Text(
-                                                  '${u['cattle_count'] ?? 0} Cows',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 12,
-                                                    color: Colors.green.shade900,
-                                                  ),
                                                 ),
                                               ),
                                             ],
                                           ),
-                                        ),
+                                          const Divider(height: 18),
 
-                                        // Action Button: Edit Farmer Details
-                                        const SizedBox(height: 10),
-                                        Align(
-                                          alignment: Alignment.centerRight,
-                                          child: ElevatedButton.icon(
-                                            onPressed: () => _showEditFarmerDialog(u),
-                                            icon: const Icon(Icons.edit, size: 16),
-                                            label: const Text('Edit Farmer Details'),
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: CattleCareTheme.dairyGreen,
-                                              minimumSize: const Size(0, 36),
-                                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                              textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                                          // Contact and Profile Info
+                                          Row(
+                                            children: [
+                                              const Icon(Icons.email_outlined, size: 15, color: Colors.grey),
+                                              const SizedBox(width: 6),
+                                              Expanded(
+                                                child: Text(
+                                                  u['email'] ?? 'na'.tr,
+                                                  style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          if (u['phone_number'] != null && u['phone_number'].toString().isNotEmpty) ...[
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.phone_outlined, size: 15, color: Colors.grey),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  u['phone_number'],
+                                                  style: TextStyle(fontSize: 13, color: Colors.grey.shade800),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+
+                                          // Farmer Specific Details
+                                          if (isFarmer) ...[
+                                            const SizedBox(height: 8),
+                                            Container(
+                                              padding: const EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                color: Colors.green.shade50,
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(color: Colors.green.shade200),
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text(
+                                                          '${'dairy_farm_name'.tr}: ${u['farm_name'] ?? 'registered_dairy_farm'.tr}',
+                                                          style: TextStyle(
+                                                            fontWeight: FontWeight.bold,
+                                                            fontSize: 12.5,
+                                                            color: Colors.green.shade900,
+                                                          ),
+                                                        ),
+                                                        if (u['farm_location'] != null)
+                                                          Text(
+                                                            '${'farm_location_sector'.tr}: ${u['farm_location']}',
+                                                            style: TextStyle(
+                                                              fontSize: 11.5,
+                                                              color: Colors.green.shade800,
+                                                            ),
+                                                          ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                    decoration: BoxDecoration(
+                                                      color: Colors.white,
+                                                      borderRadius: BorderRadius.circular(6),
+                                                    ),
+                                                    child: Text(
+                                                      '${u['cattle_count'] ?? 0} ${'cow_prefix'.tr}',
+                                                      style: TextStyle(
+                                                        fontWeight: FontWeight.bold,
+                                                        fontSize: 12,
+                                                        color: Colors.green.shade900,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
 
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
+                                            // Action Button: Edit Farmer Details
+                                            const SizedBox(height: 10),
+                                            Align(
+                                              alignment: Alignment.centerRight,
+                                              child: ElevatedButton.icon(
+                                                onPressed: () => _showEditFarmerDialog(u),
+                                                icon: const Icon(Icons.edit, size: 16),
+                                                label: Text('edit_farmer_title'.tr),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: CattleCareTheme.dairyGreen,
+                                                  minimumSize: const Size(0, 36),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                                  textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
+        );
+      },
     );
   }
 }

@@ -180,11 +180,11 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.person_add_alt_1, color: CattleCareTheme.dairyGreen),
-              SizedBox(width: 8),
-              Expanded(child: Text('Register Farmer (Dairy Only)')),
+              const Icon(Icons.person_add_alt_1, color: CattleCareTheme.dairyGreen),
+              const SizedBox(width: 8),
+              Expanded(child: Text('reg_farmer_dairy_title'.tr)),
             ],
           ),
           content: SingleChildScrollView(
@@ -195,48 +195,48 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                 children: [
                   TextFormField(
                     controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Farmer Full Name *',
-                      prefixIcon: Icon(Icons.person_outline),
+                    decoration: InputDecoration(
+                      labelText: 'farmer_full_name_req'.tr,
+                      prefixIcon: const Icon(Icons.person_outline),
                     ),
                     validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
+                        v == null || v.trim().isEmpty ? 'required_field'.tr : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: emailCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Farmer Email *',
-                      prefixIcon: Icon(Icons.email_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'farmer_email_req'.tr,
+                      prefixIcon: const Icon(Icons.email_outlined),
                     ),
                     validator: (v) =>
-                        v == null || !v.contains('@') ? 'Valid email required' : null,
+                        v == null || !v.contains('@') ? 'valid_email'.tr : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: phoneCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
-                      prefixIcon: Icon(Icons.phone_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'phone_number'.tr,
+                      prefixIcon: const Icon(Icons.phone_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: uidCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Custom Farmer ID (Blank = Auto FRM-XXX)',
-                      prefixIcon: Icon(Icons.badge_outlined),
+                    decoration: InputDecoration(
+                      labelText: 'custom_farmer_id_hint'.tr,
+                      prefixIcon: const Icon(Icons.badge_outlined),
                     ),
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     controller: passCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Initial Password *',
-                      prefixIcon: Icon(Icons.lock_outline),
+                    decoration: InputDecoration(
+                      labelText: 'initial_password_req'.tr,
+                      prefixIcon: const Icon(Icons.lock_outline),
                     ),
                     validator: (v) =>
-                        v == null || v.length < 6 ? 'Min 6 chars' : null,
+                        v == null || v.length < 6 ? 'min_6_chars'.tr : null,
                   ),
                 ],
               ),
@@ -245,7 +245,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
           actions: [
             TextButton(
               onPressed: isSaving ? null : () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
+              child: Text('cancel'.tr),
             ),
             ElevatedButton(
               onPressed: isSaving
@@ -268,7 +268,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'Farmer Registered! Unique ID: ${farmer.uniqueId}',
+                              '${'farmer_registered_msg'.tr} ${'id_label'.tr}: ${farmer.uniqueId}',
                             ),
                             backgroundColor: CattleCareTheme.dairyGreen,
                             duration: const Duration(seconds: 6),
@@ -278,7 +278,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              res['message']?.toString() ?? 'Failed to register farmer',
+                              res['message']?.toString() ?? 'network_error'.tr,
                             ),
                             backgroundColor: Colors.redAccent,
                           ),
@@ -294,7 +294,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Register Farmer'),
+                  : Text('register_farmer'.tr),
             ),
           ],
         ),
@@ -308,29 +308,29 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.qr_code_scanner, color: CattleCareTheme.dairyGreen),
-            SizedBox(width: 8),
-            Text('Quick Ear-Tag Lookup'),
+            const Icon(Icons.qr_code_scanner, color: CattleCareTheme.dairyGreen),
+            const SizedBox(width: 8),
+            Expanded(child: Text('quick_tag_lookup'.tr)),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Enter the cow\'s unique Ear-Tag ID to jump directly to its health & breeding profile:',
-              style: TextStyle(fontSize: 13),
+            Text(
+              'enter_tag_to_search'.tr,
+              style: const TextStyle(fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: tagCtrl,
               textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                labelText: 'Ear-Tag ID',
-                hintText: 'e.g., CC-101 or 1111',
-                prefixIcon: Icon(Icons.tag),
+              decoration: InputDecoration(
+                labelText: 'ear_tag'.tr,
+                hintText: 'e.g., CC-101 / 1111',
+                prefixIcon: const Icon(Icons.tag),
               ),
             ),
           ],
@@ -338,7 +338,7 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: Text('cancel'.tr),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -357,13 +357,15 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('No cow found with Ear-Tag "${tagCtrl.text.toUpperCase()}"'),
+                    content: Text(
+                      '${'no_cow_found_tag'.tr} "${tagCtrl.text.toUpperCase()}"',
+                    ),
                     backgroundColor: Colors.red.shade700,
                   ),
                 );
               }
             },
-            child: const Text('Open Profile'),
+            child: Text('open_profile'.tr),
           ),
         ],
       ),
@@ -375,47 +377,50 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
     final stats = _summaryData?['stats'] ?? {};
     final reminders = (_summaryData?['reminders'] as List<dynamic>?) ?? [];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('app_name'.tr),
-        actions: [
-          const LanguageAppBarAction(),
-          if (_canRegisterFarmer)
-            IconButton(
-              icon: const Icon(Icons.manage_accounts_outlined),
-              tooltip: 'Registered Users & Farmers',
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RegisteredUsersScreen()),
-                );
-              },
-            ),
-          IconButton(
-            icon: const Icon(Icons.qr_code_scanner),
-            tooltip: 'Quick Tag Lookup',
-            onPressed: _showTagSearchDialog,
+    return ValueListenableBuilder<String>(
+      valueListenable: AppTranslations.currentLocale,
+      builder: (context, _, _) {
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('app_name'.tr),
+            actions: [
+              const LanguageAppBarAction(),
+              if (_canRegisterFarmer)
+                IconButton(
+                  icon: const Icon(Icons.manage_accounts_outlined),
+                  tooltip: 'registered_users_title'.tr,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const RegisteredUsersScreen()),
+                    );
+                  },
+                ),
+              IconButton(
+                icon: const Icon(Icons.qr_code_scanner),
+                tooltip: 'quick_tag_lookup'.tr,
+                onPressed: _showTagSearchDialog,
+              ),
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                tooltip: 'refresh'.tr,
+                onPressed: _fetchSummary,
+              ),
+              IconButton(
+                icon: const Icon(Icons.logout),
+                tooltip: 'logout'.tr,
+                onPressed: () async {
+                  await AuthService().logout();
+                  if (!context.mounted) return;
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const LoginScreen()),
+                  );
+                },
+              ),
+            ],
           ),
-
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: 'Refresh Dashboard',
-            onPressed: _fetchSummary,
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
-            onPressed: () async {
-              await AuthService().logout();
-              if (!context.mounted) return;
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (_) => const LoginScreen()),
-              );
-            },
-          ),
-        ],
-      ),
       body: RefreshIndicator(
         onRefresh: _fetchSummary,
         child: SingleChildScrollView(
@@ -453,15 +458,15 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                                 color: CattleCareTheme.dairyGreen.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Text(
-                                '${_formatRoleLabel(widget.userRole)}'
-                                '${widget.userUniqueId.isNotEmpty ? ' • ID: ${widget.userUniqueId}' : ''}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: CattleCareTheme.dairyGreen,
+                                child: Text(
+                                  '${_formatRoleLabel(widget.userRole)}'
+                                  '${widget.userUniqueId.isNotEmpty ? ' • ${'id_label'.tr}: ${widget.userUniqueId}' : ''}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: CattleCareTheme.dairyGreen,
+                                  ),
                                 ),
-                              ),
                             ),
                           ],
                         ),
@@ -680,10 +685,10 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
                       children: [
                         Icon(Icons.verified_outlined, color: Colors.green.shade600, size: 32),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'All vaccinations, 70–85 day pregnancy checks, and schedules are up to date!',
-                            style: TextStyle(color: Colors.black87),
+                            'all_schedules_up_to_date'.tr,
+                            style: const TextStyle(color: Colors.black87),
                           ),
                         ),
                       ],
@@ -696,6 +701,8 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
           ),
         ),
       ),
+        );
+      },
     );
   }
 
@@ -745,14 +752,16 @@ class _MainDashboardScreenState extends State<MainDashboardScreen> {
           child: Icon(badgeIcon, color: badgeColor),
         ),
         title: Text(
-          r['title'] ?? '',
+          AppTranslations.translateDynamicInfo((r['title'] ?? '').toString()),
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
         ),
-        subtitle: Text('${r['description']}\nTarget Date: ${r['due_date']}'),
+        subtitle: Text(
+          '${AppTranslations.translateDynamicInfo('${r['description']}')}\n${'target_date'.tr}: ${r['due_date']}',
+        ),
         isThreeLine: true,
         trailing: Chip(
           label: Text(
-            '${r['days_remaining']}d',
+            '${r['days_remaining']}${'days_short'.tr}',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
           ),
         ),
